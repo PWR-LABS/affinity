@@ -91,31 +91,34 @@ export interface FeaturedMedicaidChange {
 export const FEATURED_MEDICAID_CHANGES: readonly FeaturedMedicaidChange[] = [
   {
     code: "NY",
-    timing: "2027 requirements · follow your renewal notice",
-    dek: "Watch for a notice about your coverage.",
+    timing: "New York elected the transition option through June 30, 2027",
+    dek: "Keep your renewal deadline and watch for notices.",
     facts: [
       "New federal community-engagement requirements begin in January 2027 for certain adults. Exemptions apply; not every Medicaid member must meet the requirement.",
-      "NYC Health advises existing Medicaid members that the new work requirements may apply when they renew, starting March 1, 2027. Follow your own state notice rather than assuming your coverage changes on January 1.",
+      "NYC reports that New York elected the federal transition option from January 1 through June 30, 2027. With CMS approval, the option protects otherwise eligible people from losing or being denied coverage solely for the new work requirement during that period.",
+      "NYC identifies March 1 as the start of affected renewals for existing members. State review and renewal deadlines still apply during the transition.",
       "Check whether an exemption applies and keep the documents your state requests. Contact the state Medicaid office if a notice or deadline is unclear.",
     ],
     action: "Keep your contact information current, check mail or email for state notices, and follow any official renewal instructions.",
     sources: [
       { label: "NYC Health preparation guide (PDF)", url: "https://www.nyc.gov/assets/doh/downloads/pdf/hca/medicaid-work-requirements.pdf" },
       { label: "CMS New York eligibility guide", url: "https://www.medicaid.gov/renew-info/NY" },
+      { label: "NYC update on New York’s transition", url: "https://comptroller.nyc.gov/newsroom/newsletter/new-york-by-the-numbers-monthly-economic-and-fiscal-outlook-no-119-nov-2026/" },
     ],
   },
   {
     code: "OH",
-    timing: "Six-month review law enacted · federal implementation in 2027",
+    timing: "Ohio lists January 1, 2027 for Group VIII changes",
     dek: "More frequent renewals are coming for expansion adults.",
     facts: [
       "Ohio law calls for six-month eligibility reviews for the expansion group to the extent federal law permits.",
       "CMS says the federal six-month schedule begins with applicable renewals scheduled on or after January 1, 2027.",
-      "The separate community-engagement rule may apply to certain adults; exemptions and state notice procedures matter.",
+      "Ohio’s Group VIII guidance lists January 1 for work and community-engagement requirements for affected adults. Exemptions apply. Ohio says it first tries to verify eligibility using available data and may ask for more information.",
     ],
     action: "Check your Ohio Benefits contact details and respond to official notices. Call the state number below if your next step is unclear.",
     sources: [
       { label: "Ohio law", url: "https://codes.ohio.gov/ohio-revised-code/section-5163.11" },
+      { label: "Ohio Group VIII guidance (PDF)", url: "https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/Providers/group-viii/Group_VIII_Partner_Packet_08132026.pdf" },
     ],
   },
 ];

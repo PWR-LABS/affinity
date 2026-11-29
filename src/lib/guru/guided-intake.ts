@@ -41,7 +41,7 @@ export function guidedContext(previous: GuruContext, message: string, question: 
  const next = { ...previous };
  const zip = answer.match(/\b(?:my\s+)?zip(?:\s+code)?(?:\s+is|\s*:)?\s+(\d{5})\b/i)?.[1]
   ?? (expected === 'zip' && /^\d{5}$/.test(answer) ? answer : undefined);
- const state = answer.match(/\b(?:i (?:live|need coverage|am located|am) in|i'm in|my state is|state\s*:)\s*([a-z ]+?)(?=,|;|\s+and\b|$)/i)?.[1]
+ const state = answer.match(/\b(?:i (?:live|need (?:health )?coverage|am located|am) in|i'm in|my state is|state\s*:)\s*([a-z ]+?)(?=,|;|\s+and\b|\s+for\s+20\d{2}\b|$)/i)?.[1]
   ?? (expected === 'state' ? answer : undefined);
  if (state) {
   try {
@@ -67,7 +67,8 @@ export function guidedContext(previous: GuruContext, message: string, question: 
  const income = annual ? money(annual) : expected === 'income' ? money(answer) : undefined;
  if (income !== undefined) next.income = income;
 
- const year = answer.match(/\b(?:coverage year|plan year|coverage for|plans for)(?:\s+is|\s*:)?\s*(20\d{2})\b/i)?.[1];
+ const year = answer.match(/\b(?:coverage year|plan year|coverage for|plans for)(?:\s+is|\s*:)?\s*(20\d{2})\b/i)?.[1]
+  ?? (state ? answer.match(/\b(?:health )?coverage in [a-z ]+? for (20\d{2})\b/i)?.[1] : undefined);
  if (year && parseMarketplacePlanYear(Number(year)) !== undefined) next.year = Number(year);
 
  if (/^(?:i am|i'm) retired$/i.test(answer)) next.employment = 'retired';

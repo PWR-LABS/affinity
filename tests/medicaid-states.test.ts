@@ -44,11 +44,12 @@ test("New York and Ohio have dated, source-backed state watches", () => {
   assert.equal(featuredMedicaidChange("CA"), undefined);
 });
 
-test("the two federal changes have separate scope, timing, and official sources", () => {
+test("federal renewals, work checks and the state transition keep separate scope, timing and sources", () => {
   assert.equal(new Date(`${MEDICAID_GUIDANCE_REVIEWED_DAY}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" }), MEDICAID_GUIDANCE_REVIEWED);
-  assert.deepEqual(FEDERAL_MEDICAID_CHANGES.map((change) => change.id), ["renewals", "community-engagement"]);
+  assert.deepEqual(FEDERAL_MEDICAID_CHANGES.map((change) => change.id), ["renewals", "community-engagement", "community-engagement-hold-harmless"]);
   assert.match(FEDERAL_MEDICAID_CHANGES[0].summary, /adult expansion group/);
   assert.match(FEDERAL_MEDICAID_CHANGES[1].summary, /Some adults/);
+  assert.match(FEDERAL_MEDICAID_CHANGES[2].summary, /With CMS approval.*based only on the new work requirement/);
   for (const change of FEDERAL_MEDICAID_CHANGES) {
     assert.match(change.sourceUrl, /^https:\/\//);
     assert.match(change.kicker, /2027/);
