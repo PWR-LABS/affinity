@@ -56,7 +56,9 @@ test("Oregon 2027 plan board stops after geography and never requests a federal 
   const calls = transport(t, "OR");
   const response = await plans(request({ ...base, zip: "97201", year: 2027 }));
   assert.equal(response.status, 400);
-  assert.match((await response.json()).error, /Explore Health.*explorehealthor\.gov/);
+  const handoff = await response.json();
+  assert.equal(handoff.code, "state_marketplace");
+  assert.deepEqual(handoff.marketplace, { name: "Explore Health", url: "https://explorehealthor.gov" });
   assert.equal(calls.length, 1);
   assert.match(calls[0].url.pathname, /counties\/by\/zip/);
 });

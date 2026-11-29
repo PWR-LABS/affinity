@@ -39,7 +39,7 @@ export default function MedicaidPage() {
       <section className="medicaid-federal" aria-labelledby="federal-changes-title">
         <div className="medicaid-section-head">
           <p className="medicaid-eyebrow">Federal policy · reviewed {MEDICAID_GUIDANCE_REVIEWED}</p>
-          <h2 id="federal-changes-title">{guidanceCurrent ? "Two changes, with different rules about who is affected." : "Read the current official federal guidance."}</h2>
+          <h2 id="federal-changes-title">{guidanceCurrent ? "Federal requirements and the state transition option" : "Read the current official federal guidance."}</h2>
           <p>Your state decides your eligibility and sends the notice that governs your next step.</p>
         </div>
         <div className="medicaid-federal-grid">

@@ -12,7 +12,7 @@ export function MyCoverage() {
     <div className="my-coverage">
       <section className="page-panel coverage-connect" aria-labelledby="caresource-coverage">
         <h2 id="caresource-coverage">CareSource Ohio Medicaid</h2>
-        <p>Sign in with CareSource to check your current plan and coverage dates.</p>
+        <p>Use your CareSource account to confirm your plan and coverage dates in CareSource’s member portal.</p>
         <a href="https://mylife.caresource.com/">Open CareSource member portal</a>
       </section>
       <section className="page-panel coverage-directory" aria-labelledby="find-insurer">

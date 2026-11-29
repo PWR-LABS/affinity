@@ -153,7 +153,7 @@ export function suggestTask(message:string,fallback:GuidedTask|null,hasMarketpla
   if(workTransition(message))return 'discover';
   if(marketplace&&/\b(?:plans?|prices?|premiums?|quotes?|estimates?|costs?|how much)\b/i.test(message)&&!/\b(?:eligibility|eligible|qualify|subsidy|savings)\b/i.test(message))return 'plans';
   if(/\bconfirm\b.*\benroll\w*\b/i.test(message))return 'how';
-  if(/\b(?:medicaid|chip|marketplace|aca|obamacare|eligib\w*|uninsured|subsid\w*|insurance options|coverage options|lost coverage|no insurance|without insurance|health insurance|open enrollment|special enrollment|cobra|employer offer|employer insurance|affordability)\b/i.test(message))return 'discover';
+  if(/\b(?:medicaid|chip|marketplace|aca|obamacare|eligib\w*|uninsured|subsid\w*|insurance options|coverage options|lost coverage|no insurance|without insurance|health insurance|health coverage|open enrollment|special enrollment|cobra|employer offer|employer insurance|affordability)\b/i.test(message))return 'discover';
   if(/\b(?:premium|premiums|cost|costs|how much)\b/i.test(message))return 'compare';
   if(/\b(?:sources?|evidence|enroll\w*|confirm\w*|verify|explain|guarantee)\b|how (?:it|this|guru) works|how does (?:this|guru) work/i.test(message))return 'how';
   return fallback;

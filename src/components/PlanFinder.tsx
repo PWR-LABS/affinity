@@ -47,13 +47,14 @@ export function PlanFinder({ initialYear }: { initialYear?: MarketplacePlanYear 
   const [error, setError] = useState<string | null>(null);
   const [countyHandoff, setCountyHandoff] = useState(false);
   const [staleHandoff, setStaleHandoff] = useState(false);
+  const [stateHandoff, setStateHandoff] = useState<{ name: string; url: string } | null>(null);
   const [board, setBoard] = useState<Board | null>(null);
   const [showAll, setShowAll] = useState(false);
   const inFlight = useRef(false);
   const requestId = useRef(0);
   const errorRef = useRef<HTMLParagraphElement>(null);
   const subjectKey=JSON.stringify([doctors,drugs]);
-  useEffect(()=>{requestId.current++;inFlight.current=false;setBoard(null);setError(null);setLoading(false);setShowAll(false);setCountyHandoff(false);setStaleHandoff(false);},[zip,year,income,age,householdSize,subjectKey,employerOffer]);
+  useEffect(()=>{requestId.current++;inFlight.current=false;setBoard(null);setError(null);setLoading(false);setShowAll(false);setCountyHandoff(false);setStaleHandoff(false);setStateHandoff(null);},[zip,year,income,age,householdSize,subjectKey,employerOffer]);
 
   useEffect(() => {
     if (error) errorRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
@@ -72,6 +73,7 @@ export function PlanFinder({ initialYear }: { initialYear?: MarketplacePlanYear 
     setError(null);
     setCountyHandoff(false);
     setStaleHandoff(false);
+    setStateHandoff(null);
     setShowAll(false);
     setLoading(false);
   }
@@ -109,6 +111,7 @@ export function PlanFinder({ initialYear }: { initialYear?: MarketplacePlanYear 
     setError(null);
     setCountyHandoff(false);
     setStaleHandoff(false);
+    setStateHandoff(null);
     setBoard(null);
     setShowAll(false);
     setLoading(true);
@@ -128,6 +131,7 @@ export function PlanFinder({ initialYear }: { initialYear?: MarketplacePlanYear 
         setError(data.error ?? "Something went wrong.");
         setCountyHandoff(data.code === "county_ambiguous");
         setStaleHandoff(data.code === "sources_stale");
+        if (data.code === "state_marketplace") setStateHandoff(data.marketplace);
       }
       else if (data.year !== year) setError("The coverage year did not match your request. Please search again.");
       else setBoard(data as Board);
@@ -238,7 +242,12 @@ export function PlanFinder({ initialYear }: { initialYear?: MarketplacePlanYear 
       <p className="sr-only" role="status" aria-atomic="true">
         {board ? `${board.medicaidEligible ? "You may qualify for Medicaid. " : ""}${board.totalPlans} Marketplace plans for ${board.year} in ${board.county ?? "your county"}, ${board.state ?? "your state"} are ready below.` : ""}
       </p>
-      {error && <p ref={errorRef} className="elig-error" role="alert">{error}{countyHandoff || staleHandoff ? <> <a href="https://www.healthcare.gov/see-plans/" target="_blank" rel="noreferrer">{countyHandoff ? "Choose your county on HealthCare.gov" : "Check current plans on HealthCare.gov"} ↗</a></> : null}</p>}
+      {error && <p ref={errorRef} className="elig-error" role="alert">
+        {error}
+        {stateHandoff && <> <a href={stateHandoff.url} target="_blank" rel="noreferrer">Open {stateHandoff.name} ↗</a></>}
+        {countyHandoff && <> <a href="https://www.healthcare.gov/see-plans/" target="_blank" rel="noreferrer">Choose your county on HealthCare.gov ↗</a></>}
+        {staleHandoff && <> <a href="https://www.healthcare.gov/marketplace-in-your-state/" target="_blank" rel="noreferrer">Find your official Marketplace ↗</a></>}
+      </p>}
 
       {board && (
         <section className="board" aria-label="Marketplace plan comparison results">

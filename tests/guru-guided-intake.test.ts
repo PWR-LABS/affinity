@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { guidedContext } from '@/lib/guru/guided-intake';
-import { guidedReply, initialContext } from '@/lib/guru/workspace';
+import { guidedReply, initialContext, suggestTask } from '@/lib/guru/workspace';
+
+test('a request for health coverage opens guided screening and keeps the stated location and year', () => {
+ const message = 'I need health coverage in Ohio for 2027.';
+ const task = suggestTask(message, null);
+ const context = guidedContext(initialContext(2026), message, '');
+ assert.equal(task, 'discover');
+ assert.equal(context.state, 'OH');
+ assert.equal(context.year, 2027);
+ assert.equal(context.employerOffer, 'unknown');
+ assert.match(guidedReply(message, context, task).reply, /employer/);
+});
 
 test('guided and quota-fallback answers populate the same workspace and advance the question', () => {
  let context = initialContext(2027);

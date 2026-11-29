@@ -59,7 +59,11 @@ export async function POST(req: Request) {
     if (err instanceof StateNotSupportedError) {
       const m = err.marketplace;
       return NextResponse.json(
-        { error: `${m.state} runs its own marketplace, so we can't show live plans here. Find your plans and subsidies at ${m.name} — ${m.url}.` },
+        {
+          code: "state_marketplace",
+          error: `${m.state} runs its own marketplace. Use its official site for plans and subsidies.`,
+          marketplace: { name: m.name, url: `https://${m.url}` },
+        },
         { status: 400 },
       );
     }

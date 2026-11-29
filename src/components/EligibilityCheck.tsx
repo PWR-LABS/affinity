@@ -185,6 +185,7 @@ export function EligibilityCheck() {
               </a>
               <a href={`tel:${officialResource.phone.replace(/[^\d+]/g, "")}`}>Call {officialResource.phone}</a>
               <a href={medicaidChangeUrl(officialResource.code)} target="_blank" rel="noreferrer">See Medicaid changes ↗</a>
+              {result.verdict === "coverage_gap" && <a href={officialResource.code === "OH" ? "https://getcoveredohio.org/" : "https://www.healthcare.gov/find-local-help/"} target="_blank" rel="noreferrer">Find free enrollment help ↗</a>}
               {officialMarketplace ? (
                 <a href={`https://${officialMarketplace.url}`} target="_blank" rel="noreferrer">Open {officialMarketplace.name} ↗</a>
               ) : result.verdict === "official_handoff" ? (

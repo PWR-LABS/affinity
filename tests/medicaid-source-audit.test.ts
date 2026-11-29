@@ -19,6 +19,11 @@ test("destination comparison ignores only a harmless www and trailing slash", ()
   assert.equal(sameDestination("https://example.gov/apply?lang=en", "https://example.gov/apply?lang=es"), false);
 });
 
+test("CMS enrollment extraction recognizes the split Massachusetts label", () => {
+  const html = '<h3 id="MA">Massachusetts</h3><a href="https://www.mahix.org/">Enrollmen</a>t';
+  assert.equal(parseCmsEnrollmentLinks(html).get("MA"), "https://www.mahix.org/");
+});
+
 test("CMS phone extraction stays within each state and preserves multiple listed lines", () => {
   const html = '<h3 id="AA">One</h3><a href="tel:+1 (800) 362-1504">800-362-1504</a>'
     + '<a href="tel:+1 (334) 242-5000">334-242-5000</a>'

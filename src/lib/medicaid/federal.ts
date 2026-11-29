@@ -1,7 +1,7 @@
 /** Public guidance only. State Medicaid agencies make individual eligibility decisions. */
-export const MEDICAID_GUIDANCE_REVIEWED = "November 3, 2026";
+export const MEDICAID_GUIDANCE_REVIEWED = "November 29, 2026";
 /** Review date has day precision; fetching a page does not renew this review. */
-export const MEDICAID_GUIDANCE_REVIEWED_DAY = "2026-11-03";
+export const MEDICAID_GUIDANCE_REVIEWED_DAY = "2026-11-29";
 export function medicaidGuidanceCurrent(now = Date.now()) {
   const reviewed = Date.parse(`${MEDICAID_GUIDANCE_REVIEWED_DAY}T00:00:00Z`);
   return now >= reviewed && now - reviewed < 30 * 24 * 60 * 60 * 1000;
@@ -30,5 +30,16 @@ export const FEDERAL_MEDICAID_CHANGES = [
     sourceLabel: "CMS community-engagement rule",
     sourceUrl:
       "https://www.cms.gov/newsroom/fact-sheets/medicaid-community-engagement-requirement-certain-individuals-interim-final-rule-comment-period-cms",
+  },
+  {
+    id: "community-engagement-hold-harmless",
+    kicker: "Optional state transition through June 30, 2027",
+    title: "Some states may temporarily pause work-rule denials",
+    summary:
+      "With CMS approval, participating states can pause denials and coverage terminations based only on the new work requirement. States still check whether people meet the requirement or qualify for an exclusion. Renewal schedules and other eligibility rules still apply.",
+    nextStep:
+      "Check what your state has announced. Keep your renewal appointment or deadline and respond to requests for information.",
+    sourceLabel: "CMS transition guidance",
+    sourceUrl: "https://www.medicaid.gov/Federal-Policy-Guidance/Downloads/smd26006.pdf",
   },
 ] as const;

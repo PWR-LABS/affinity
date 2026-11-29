@@ -4,10 +4,10 @@ const directory = [
   { name: "Anthem Blue Cross and Blue Shield", search: "bcbs anthem", group: "Ohio Medicaid", href: "https://www.anthem.com/oh/medicaid" },
   { name: "Buckeye Health Plan", search: "", group: "Ohio Medicaid", href: "https://www.buckeyehealthplan.com/members.html" },
   { name: "Humana Healthy Horizons", search: "", group: "Ohio Medicaid", href: "https://www.humana.com/medicaid/ohio" },
-  { name: "Molina Healthcare of Ohio", search: "my molina", group: "Ohio Medicaid", href: "https://www.molinahealthcare.com/members/oh/en-us/mem/medicaid/contact.aspx" },
+  { name: "Molina Healthcare of Ohio", search: "my molina", group: "Ohio Medicaid", href: "https://www.molinahealthcare.com/medicaid/oh/member" },
   { name: "UnitedHealthcare Community Plan", search: "united health care uhc", group: "Ohio Medicaid", href: "https://www.uhc.com/communityplan/ohio" },
   { name: "Ohio Medicaid Consumer Hotline", search: "unknown plan", group: "Ohio Medicaid", href: "https://www.ohiomh.com/" },
-  { name: "Next Generation MyCare", search: "my care dual medicaid medicare", group: "Medicare + Ohio Medicaid", href: "https://medicaid.ohio.gov/families-and-individuals/citizen-programs-and-initiatives/mycareohio/" },
+  { name: "Next Generation MyCare", search: "my care dual medicaid medicare", group: "Medicare + Ohio Medicaid", href: "https://www.ohiomh.com/home/mycareohioplans" },
   { name: "Medicare.gov account", search: "original medicare part a part b medicare advantage part d", group: "Medicare", href: "https://www.medicare.gov/account/login" },
 ] as const;
 

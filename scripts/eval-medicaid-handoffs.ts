@@ -17,7 +17,8 @@ export function parseCmsEnrollmentLinks(html: string): Map<string, string> {
   for (let index = 0; index < headings.length; index += 1) {
     const heading = headings[index];
     const section = html.slice(heading.index, headings[index + 1]?.index ?? html.length);
-    const match = section.match(/<a\s+href="([^"]+)"[^>]*>Enrollment<\/a>/i);
+    // CMS currently splits the Massachusetts Enrollment label at the last letter.
+    const match = section.match(/<a\s+href="([^"]+)"[^>]*>Enrollmen(?:t<\/a>|<\/a>t\b)/i);
     if (match) links.set(heading[1], match[1].replaceAll("&amp;", "&"));
   }
   return links;

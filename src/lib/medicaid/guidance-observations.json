@@ -1,5 +1,5 @@
 {
-  "observedAt": "2026-11-03T22:23:44.378Z",
+  "observedAt": "2026-11-29T16:53:45.938Z",
   "fingerprintVersion": 2,
   "policyReviewNotRenewed": true,
   "records": [
@@ -11,7 +11,12 @@
     {
       "id": "community-engagement",
       "url": "https://www.cms.gov/newsroom/fact-sheets/medicaid-community-engagement-requirement-certain-individuals-interim-final-rule-comment-period-cms",
-      "sha256": "fb129345ce93dc173da5aade7b179beb1d093bb6c6af02efc0ef75132f36dde6"
+      "sha256": "c13ee07bce754ec796f0c396fef12555a6041aac7f16b113d9bc1dd73e2478a1"
+    },
+    {
+      "id": "community-engagement-hold-harmless",
+      "url": "https://www.medicaid.gov/Federal-Policy-Guidance/Downloads/smd26006.pdf",
+      "sha256": "b24e59ab0603a2d6e75d6ad2bd3755888c9d73f0e83c81364c48b3bff24c772b"
     },
     {
       "id": "NY-0",
@@ -24,19 +29,29 @@
       "sha256": "fd1a3682db999932d1c6cd2a30aea55f9e931769c7835b8feda9e49c15cee913"
     },
     {
+      "id": "NY-2",
+      "url": "https://comptroller.nyc.gov/newsroom/newsletter/new-york-by-the-numbers-monthly-economic-and-fiscal-outlook-no-119-nov-2026/",
+      "sha256": "15383e612b1f4d4ed14f8f7fa00892112f9a173c376ac0f47bc06acf337f983d"
+    },
+    {
       "id": "OH-0",
       "url": "https://codes.ohio.gov/ohio-revised-code/section-5163.11",
       "sha256": "2c33de5e699c03aab9ba4c4ee93ddbf074e064bd7d37c5ad946d1f03fc855473"
     },
     {
+      "id": "OH-1",
+      "url": "https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/Providers/group-viii/Group_VIII_Partner_Packet_08132026.pdf",
+      "sha256": "e2641af0775932e7b912a126da2e49f236e3a19ed830f8323de3640c0b1c816a"
+    },
+    {
       "id": "policy-publication-index",
       "url": "https://www.medicaid.gov/federal-policy-guidance",
-      "sha256": "7b8054910e26615568fc4edc4d280630056e11164fc85bd2fae44fbee5ff64bd"
+      "sha256": "e6646469944819c4b7b8c00b3acfcd33401ed47b635548897a4fdd5e942292d9"
     },
     {
       "id": "state-contact-directory",
       "url": "https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip",
-      "sha256": "1e5842c8d64d005ca0da7152b1fe94dcb0063a7e266cd7322fdf36f86986043d"
+      "sha256": "6c1322589e97697c8ccdd1d9b6595500427227839991e0b3c202bf6b2021db6c"
     }
   ]
 }
