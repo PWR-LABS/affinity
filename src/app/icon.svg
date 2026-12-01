@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="[affinity.] mark">
   <title>[affinity.] compact mark — [•]</title>
-  <g fill="none" stroke="#8f8aa3" stroke-width="10.7" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M59.5,53.3 H43.3 V146.5 H59.5"/>
-    <path d="M140.5,53.3 H156.7 V146.5 H140.5"/>
+  <g fill="#8f8aa3">
+    <path d="M65.01 47.1H47.51C42.06 47.1 38 51.19 38 56.60V143.30C38 148.71 42.06 152.8 47.51 152.8H65.01V143.43H51.45C49.90 143.43 48.685 142.58 48.685 140.34V59.56C48.685 57.32 49.90 56.47 51.45 56.47H65.01Z"/>
+    <path d="M65.01 47.1H47.51C42.06 47.1 38 51.19 38 56.60V143.30C38 148.71 42.06 152.8 47.51 152.8H65.01V143.43H51.45C49.90 143.43 48.685 142.58 48.685 140.34V59.56C48.685 57.32 49.90 56.47 51.45 56.47H65.01Z" transform="translate(200 0) scale(-1 1)"/>
   </g>
-  <circle cx="100" cy="100" r="14.4" fill="#2d9c4a"/>
+  <circle cx="100.04" cy="99.95" r="14.42" fill="#2d9c4a"/>
 </svg>
