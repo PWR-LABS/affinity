@@ -26,6 +26,7 @@ test("the MeHI route fails closed and protects all reviewer material", async () 
 
     const locked = GET(new NextRequest(`${url}?password=${fixturePassword}`));
     assert.equal(locked.status, 200);
+    assert.equal(locked.headers.get("referrer-policy"), "same-origin");
     assert.match(locked.headers.get("cache-control") ?? "", /no-store/);
     assert.match(locked.headers.get("x-robots-tag") ?? "", /noindex/);
     const login = await locked.text();
