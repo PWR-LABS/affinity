@@ -35,12 +35,12 @@ services:
       # --- Runtime LLM explainer: flag OFF by default (ships in M5). Flip + add a key to enable. ---
       - key: AFFINITY_LLM_ENABLED
         value: "0"
-      # Public guru allocation approved Nov 12; activation and secret/ingress setup remain gated.
+      # Keep each deployment's guru activation and budget in Render's service settings.
       - key: AFFINITY_GURU_ENABLED
-        value: "0"
+        sync: false
       - key: AFFINITY_GURU_MONTHLY_USD
-        value: "100"
+        sync: false
       - key: AFFINITY_GURU_DAILY_USD
-        value: "5"
+        sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
