@@ -83,7 +83,7 @@ export function GuruWorkspace(){
   setTask(task);
   say(notice+guidedReply(latest?.role==='you'?latest.text:'',next,task).reply);
  }
- async function respond(history:ChatMessage[],sourceEvidence:Evidence[],fallback:GuidedTask|null){
+ async function respond(history:ChatMessage[],sourceEvidence:Evidence[],fallback:GuidedTask|null,mode:'chat'|'explain'='chat'){
   const id=++chatSequence.current;chatController.current?.abort();setProposal(null);setActionProposal(null);
   const snapshot={...current.current},snapshotKey=JSON.stringify(snapshot),abort=new AbortController();chatController.current=abort;setChatPending(true);
   function continueGuided(notice:string){
@@ -106,11 +106,14 @@ export function GuruWorkspace(){
    const fresh=referencedEvidenceSchema.array().parse(data.evidence??[]);
    if(fresh.some(e=>e.requestKey!==requestKey(e.action,snapshot))||next.evidenceIds.some(id=>!fresh.some(e=>e.id===id)))throw Error('Evidence mismatch');
    if(id!==chatSequence.current||snapshotKey!==JSON.stringify(current.current))return;
-   // Keep a specific estimate task when the model returns its broader comparison step.
-   setAvailability('ready');setTask(fallback==='plans'&&next.step==='compare'?'plans':next.step);
-   const changes=changedProposalFields(snapshot,next.changes);
-   if(Object.keys(changes).length)setProposal({step:next.step,changes});
-   if(next.proposedAction!=='none')setActionProposal(next.proposedAction);
+   setAvailability('ready');
+   if(mode==='chat'){
+    // Keep a specific estimate task when the model returns its broader comparison step.
+    setTask(fallback==='plans'&&next.step==='compare'?'plans':next.step);
+    const changes=changedProposalFields(snapshot,next.changes);
+    if(Object.keys(changes).length)setProposal({step:next.step,changes});
+    if(next.proposedAction!=='none')setActionProposal(next.proposedAction);
+   }
    setEvidence(old=>[...fresh,...old.filter(e=>!fresh.some(n=>n.action===e.action))]);
    say(next.reply,fresh.filter(e=>next.evidenceIds.includes(e.id)).map(bindEvidence),'model');
   }catch{continueGuided('Connected guru is temporarily unavailable. Your answers are still here, and you can continue in guided mode.');}
@@ -118,13 +121,20 @@ export function GuruWorkspace(){
  }
  async function ask(text:string){
   if(!text.trim())return;
-  const nextTask=suggestTask(text,task,activeEvidence.some(hasMarketplacePlanOptions));
+  const marketplacePlanReference=/\bcompare page\b|\b(?:bronze|silver|gold|platinum|catastrophic) (?:health )?plans?\b/i.test(text);
+  const nextTask=suggestTask(text,task,marketplacePlanReference||activeEvidence.some(hasMarketplacePlanOptions));
   chatSequence.current++;chatController.current?.abort();setChatPending(false);setProposal(null);setActionProposal(null);
   sequence.current++;controller.current?.abort();setPending(null);
   setDraft('');setError('');setWalkthrough(0);
   const history:ChatMessage[]=[...messages.slice(-23),{role:'you',text:text.trim().slice(0,1500)}];setMessages(history);
   if(connected&&!(nextTask&&nextTask in GUIDED_HANDOFFS)){await respond(history,evidence,nextTask);return;}
   continueInGuidedMode(history,nextTask);
+ }
+ function explainResult(result:Evidence){
+  if(!connected||chatPending||result.requestKey!==requestKey(result.action,current.current))return;
+  const history:ChatMessage[]=[...messages.slice(-23),{role:'you',text:`Explain this result: ${RESULT_LABEL[result.action]}. What does it mean and what should I verify next?`}];
+  setMessages(history);
+  void respond(history,[result],task,'explain');
  }
  async function run(action:Action){
   const snapshot={...current.current},id=++sequence.current;controller.current?.abort();
@@ -153,8 +163,7 @@ export function GuruWorkspace(){
    const fresh=[result,...evidence.filter(e=>e.action!==result.action)];setEvidence(fresh);
    const note=(action==='screen'||action==='plans')&&snapshot.employerOffer==='unknown'?missingQuestion(action,snapshot):result.notes[0];
    const message:ChatMessage={role:'guru',text:result.title.trim().replace(/[.!?]?$/,'.')+' '+(note??'Review the source and next step below.'),bindings:[bindEvidence(result)],kind:'tool'};
-   const history=[...messages.slice(-23),message];setMessages(history);answerRef.current?.focus();
-   if(connected)await respond(history,fresh,task);
+   setMessages(old=>[...old.slice(-23),message]);answerRef.current?.focus();
   }catch(e){if(id===sequence.current){
    setEvidence(old=>old.filter(item=>item.action!==action));
    setError(e instanceof Error&&e.name!=='TypeError'?e.message:'The coverage service could not be reached. Try again or use the official resource.');
@@ -239,7 +248,7 @@ export function GuruWorkspace(){
      <p className="field-help" id="guru-data-flow">When enabled, recent chat, confirmed inputs, and relevant tool evidence are sent to OpenAI. You confirm suggested edits and checks. <Link href="/privacy">Data flow</Link>.</p>
      <details className="guru-ai-details">
       <summary>AI limits and guided mode</summary>
-      <p className="field-help">Connected guru explains source-derived evidence using AI. Allowance is {VISITOR_LIMITS.day} replies per day and {VISITOR_LIMITS.month} per month per browser (UTC), with short burst and shared-network limits. Guided tools remain available.</p>
+      <p className="field-help">Each browser gets up to {VISITOR_LIMITS.minute} AI attempts per rolling minute, {VISITOR_LIMITS.day} per UTC day, and {VISITOR_LIMITS.month} per UTC month. Shared-network limits also apply. Coverage checks run separately from AI explanations.</p>
      </details>
      <p className="field-help">This workspace resets when you refresh or close this tab.</p>
     </div>
@@ -314,6 +323,7 @@ export function GuruWorkspace(){
     {error&&<p className="elig-error" role="alert">{error}</p>}
     <div ref={answerRef} tabIndex={-1} className="guru-evidence" aria-label="Evidence and next steps">{activeEvidence.map(e=><article key={e.action} id={`guru-evidence-${e.action}`}><p className="guru-eyebrow">{e.action==='premium'?'Your stated assumptions':'Tool result'}</p><h3>{e.title}</h3><dl>{e.facts.map((f,i)=><div key={i}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl><p className="field-help">Checked {new Date(e.observedAt).toLocaleString()}. This lookup time does not renew a source’s date.</p><ul>{e.notes.map((n,i)=><li key={i}>{n}</li>)}</ul>
       {hasMarketplacePlanOptions(e)&&<div className="guru-actions"><Link href={marketplacePlansHref}>Compare these plans with doctors and medications</Link><a href={officialMarketplacePlansHref} target="_blank" rel="noreferrer">See official Marketplace plans</a></div>}
+      {connected&&<div className="guru-actions"><button type="button" className="btn-outlined" disabled={chatPending||pending!==null} onClick={()=>explainResult(e)} aria-label={`Explain with guru (${RESULT_LABEL[e.action].toLowerCase()})`}>Explain with guru</button></div>}
     </article>)}</div>
     <aside className="guru-handoff"><h3>Official enrollment resources</h3><div className="guru-actions">{resource&&<a href={resource.applyUrl} target="_blank" rel="noreferrer">{resource.program}</a>}<a href={marketplace?`https://${marketplace.url}`:'https://www.healthcare.gov/'} target="_blank" rel="noreferrer">{marketplace?.name??'HealthCare.gov'}</a><a href="https://www.medicare.gov/" target="_blank" rel="noreferrer">Medicare.gov</a>{!resource&&<Link href="/medicaid">Find your state Medicaid program</Link>}</div></aside>
     </div>
