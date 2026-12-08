@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { allowanceMessage, VISITOR_LIMITS } from '@/lib/guru/allowance';
+import { allowanceMessage, NETWORK_LIMITS, VISITOR_LIMITS } from '@/lib/guru/allowance';
 import { STATE_MEDICAID_RESOURCES, medicaidResourceByCode } from '@/lib/medicaid/states';
 import { DEFAULT_MARKETPLACE_PLAN_YEAR, SUPPORTED_MARKETPLACE_PLAN_YEARS, stateBasedMarketplace } from '@/lib/marketplace/states';
 import { actionInput, comparePremiums, evidenceFrom, hasMarketplacePlanOptions, initialContext, requestKey, suggestTask, taskStep, guidedReply, missingQuestion, offerHandoff, CONTEXT_LABELS, GUIDED_HANDOFFS, contextValue, reconcileContext, type Action, type Evidence, type GuidedTask, type GuruContext, type Step } from '@/lib/guru/workspace';
@@ -248,7 +248,7 @@ export function GuruWorkspace(){
      <p className="field-help" id="guru-data-flow">When enabled, recent chat, confirmed inputs, and relevant tool evidence are sent to OpenAI. You confirm suggested edits and checks. <Link href="/privacy">Data flow</Link>.</p>
      <details className="guru-ai-details">
       <summary>AI limits and guided mode</summary>
-      <p className="field-help">Each browser gets up to {VISITOR_LIMITS.minute} AI attempts per rolling minute, {VISITOR_LIMITS.day} per UTC day, and {VISITOR_LIMITS.month} per UTC month. Shared-network limits also apply. Coverage checks run separately from AI explanations.</p>
+      <p className="field-help">Each browser gets up to {VISITOR_LIMITS.minute} AI attempts per rolling minute, {VISITOR_LIMITS.day} per UTC day, and {VISITOR_LIMITS.month} per UTC month. Browsers on the same network share {NETWORK_LIMITS.minute} attempts per rolling minute. Daily and monthly network limits also apply. Coverage checks run separately from AI explanations.</p>
      </details>
      <p className="field-help">This workspace resets when you refresh or close this tab.</p>
     </div>

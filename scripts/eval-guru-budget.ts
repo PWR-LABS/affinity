@@ -48,7 +48,7 @@ try{
   await verifyTestAllowance(reconnected);
   await fairUse(reconnected,second);
   await verifyUsageExport(reconnected,url);
-  console.log(JSON.stringify({state:'passed',checks:['two independent clients share the hard cap','concurrent reservations serialize','duplicate request identity is never redispatched','reservations survive disconnect/reconnect','ambiguous provider failure retains its reservation with no retry','mixed Terra and historical reservation amounts enforce both dollar caps','registered browser uses separate test quotas with the same site cap','10 browser and 10 network attempts succeed per rolling minute; the next attempts are denied','40th browser and 80th network attempts succeed; the next attempts are denied','monthly quotas and cookie reset backstop','historical accounting and pseudonym cleanup','numeric usage survives replay and exports through month-scoped authentication'],externalModelCalls:0}));
+  console.log(JSON.stringify({state:'passed',checks:['two independent clients share the hard cap','concurrent reservations serialize','duplicate request identity is never redispatched','reservations survive disconnect/reconnect','ambiguous provider failure retains its reservation with no retry','mixed Terra and historical reservation amounts enforce both dollar caps','registered browser uses separate test quotas with the same site cap','one browser reaches its 10-attempt limit; two browsers on the same network each get 10 concurrent attempts before the network reaches 20','40th browser and 80th network attempts succeed; the next attempts are denied','monthly quotas and cookie reset backstop','historical accounting and pseudonym cleanup','numeric usage survives replay and exports through month-scoped authentication'],externalModelCalls:0}));
  }finally{await reconnected.$disconnect();}
 }finally{await db.$disconnect();await second.$disconnect();}
 
@@ -145,9 +145,11 @@ async function fairUse(db:PrismaClient,second:PrismaClient){
  const oldDay=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1));
  const monthUser=identity('month-user');await seed(monthUser,50,oldDay);
  await assert.rejects(reserve(monthUser),limit('visitor','month'));
- // Fresh signed browser IDs still share one network budget.
- const networkBurst=await Promise.allSettled(Array.from({length:18},(_,i)=>reserve(identity('new-cookie-'+i,'shared-burst'),i%2?db:second)));
- assert.equal(networkBurst.filter(r=>r.status==='fulfilled').length,10);
+ // Two browsers sharing a network can each use their full rolling-minute allowance.
+ const firstBrowser=identity('browser-one','shared-burst');
+ const secondBrowser=identity('browser-two','shared-burst');
+ await Promise.all(Array.from({length:10},()=>[reserve(firstBrowser),reserve(secondBrowser,second)]).flat());
+ // A new browser identity cannot bypass the shared network limit.
  await assert.rejects(reserve(identity('reset-cookie','shared-burst')),limit('network','minute'));
  const networkDay=identity('network-day-seed','network-day');await seed(networkDay,NETWORK_LIMITS.day-1,earlierToday);
  await reserve(identity('last-cookie','network-day'));

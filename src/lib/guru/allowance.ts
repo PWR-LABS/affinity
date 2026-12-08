@@ -2,7 +2,7 @@
 export const PUBLIC_MONTHLY_USD = '100';
 export const PUBLIC_DAILY_USD = '5';
 export const VISITOR_LIMITS = { minute: 10, day: 40, month: 50 } as const;
-export const NETWORK_LIMITS = { minute: 10, day: 80, month: 150 } as const;
+export const NETWORK_LIMITS = { minute: 20, day: 80, month: 150 } as const;
 export const TEST_BROWSER_LIMITS = { minute: 15, day: 120, month: 600 } as const;
 export function allowanceMessage(scope: string, window: string) {
  const when = window === 'minute' ? 'in a minute' : window === 'day' ? 'after midnight UTC' : 'next calendar month (UTC)';
