@@ -99,7 +99,7 @@ async function main(){
   passed.push('mocked AI only proposes context; confirmation applies it, with no model coverage badge');
   await page.unroute('**/api/guru');await page.route('**/api/guru',r=>r.fulfill({status:503,json:{mode:'guided'}}));
   await page.getByLabel('What would you like to work out?',{exact:true}).fill('Compare my options');await page.getByRole('button',{name:'Send to guru',exact:true}).click();
-  await page.getByText('Connected guru is unavailable for this turn.',{exact:false}).waitFor();
+  await page.getByText('Connected guru is temporarily unavailable.',{exact:false}).waitFor();
   await page.getByLabel('Compare with Marketplace',{exact:true}).selectOption('medicaid');await page.getByLabel('Confirmed Medicaid monthly premium ($)',{exact:true}).fill('0');
   await page.getByRole('button',{name:'Compare declared premiums',exact:true}).click();await page.getByText('$0.00',{exact:true}).waitFor();
   passed.push('AI failure preserves guided mode, including explicit Medicaid vs Marketplace comparison');

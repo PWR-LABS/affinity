@@ -44,8 +44,8 @@ export async function POST(req: Request) {
     });
   } catch {
     return NextResponse.json(
-      { error: "The commercial network index isn't available in this environment yet." },
-      { status: 503 },
+      { error: "Employer doctor checks are temporarily unavailable. Try again in a few minutes or confirm your exact plan with your insurer and provider." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

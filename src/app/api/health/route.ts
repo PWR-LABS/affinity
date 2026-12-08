@@ -8,30 +8,27 @@ import { marketplaceCatalogFreshness } from "@/lib/marketplace/states";
 export const dynamic = "force-dynamic";
 
 /**
- * Liveness + dependency health.
- *
- * - **Default** (`/api/health`): fast. DB ping + whether the Marketplace key is *set* (no external call —
- *   safe for frequent liveness pings). Degrades gracefully: an unset DATABASE_URL is "skipped", not
- *   "error", so the M0 spine + smoke gate pass without Postgres.
- * - **Deep** (`/api/health?deep=1`): additionally makes ONE cheap real Marketplace call (a county lookup,
- *   cache-bypassed) to prove the key actually *works*. An expired/invalid CMS key then surfaces as
- *   `degraded` (503) instead of a silently-broken site. Point an uptime monitor here (every few minutes,
- *   not every second — it spends one API call per hit). The key itself is never returned.
+ * Render probes the default path to check that the web process is responsive.
+ * `?db=1` checks the indexed database tables. `?deep=1` also makes one live
+ * Marketplace county lookup. A dependency error returns 503 on those probes.
  */
 export async function GET(req: Request) {
-  const deep = new URL(req.url).searchParams.get("deep") === "1";
+  const search = new URL(req.url).searchParams;
+  const deep = search.get("deep") === "1";
   const checks: Record<string, string> = { app: "ok" };
 
-  if (process.env.DATABASE_URL) {
-    try {
-      await prisma.$queryRaw`SELECT 1 FROM "TicNpiIndex" LIMIT 1`;
-      await prisma.$queryRaw`SELECT 1 FROM "TicFilePlanSet" f JOIN "TicPlanSet" s ON s.id=f."setId" JOIN "TicPlanSetEntry" e ON e."setId"=s.id LIMIT 1`;
-      checks.database = "ok";
-    } catch {
-      checks.database = "error";
+  if (deep || search.get("db") === "1") {
+    if (process.env.DATABASE_URL) {
+      try {
+        await prisma.$queryRaw`SELECT 1 FROM "TicNpiIndex" LIMIT 1`;
+        await prisma.$queryRaw`SELECT 1 FROM "TicFilePlanSet" f JOIN "TicPlanSet" s ON s.id=f."setId" JOIN "TicPlanSetEntry" e ON e."setId"=s.id LIMIT 1`;
+        checks.database = "ok";
+      } catch {
+        checks.database = "error";
+      }
+    } else {
+      checks.database = "skipped";
     }
-  } else {
-    checks.database = "skipped";
   }
 
   // Cheap presence check (always): is the key wired at all?

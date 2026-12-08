@@ -28,8 +28,12 @@ export default async function VerifyMedicareDrug() {
 
       <CoverageTabs active="partd" readiness={readiness} />
 
-      {readiness.partD ? (
+      {readiness.partD === "ready" ? (
         <VerifyPartD />
+      ) : readiness.partD === "unavailable" ? (
+        <CoverageUnavailable title="Medicare drug checks are temporarily unavailable.">
+          Try again in a few minutes or check your medications on <a href="https://www.medicare.gov/plan-compare/">Medicare Plan Compare</a>.
+        </CoverageUnavailable>
       ) : (
         <CoverageUnavailable>
           The checker is built, but this environment does not currently hold the CMS Part D plan and formulary

@@ -52,8 +52,8 @@ export async function POST(req: Request) {
     });
   } catch {
     return NextResponse.json(
-      { error: "The Medicare Part D index isn't available in this environment yet." },
-      { status: 503 },
+      { error: "Medicare drug checks are temporarily unavailable. Try again in a few minutes or use Medicare Plan Compare." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

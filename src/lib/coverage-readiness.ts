@@ -2,11 +2,14 @@ import { ticSourceWindow } from "@/lib/tic/freshness";
 import { prisma } from "@/lib/prisma";
 
 export interface CoverageReadiness {
-  employer: boolean;
-  partD: boolean;
+  employer: CoverageIndexStatus;
+  partD: CoverageIndexStatus;
 }
 
+type CoverageIndexStatus = "ready" | "missing" | "unavailable";
+
 const READINESS_TTL_MS = 60_000;
+const UNAVAILABLE_TTL_MS = 5_000;
 let readinessCache: { value: CoverageReadiness; expiresAt: number } | null = null;
 let readinessInFlight: Promise<CoverageReadiness> | null = null;
 
@@ -59,30 +62,24 @@ async function partDIndexReady(): Promise<boolean> {
 
 /**
  * A verifier is available only when both sides of its lookup join hold data.
- * Missing configuration, migrations, or source data all fail closed.
- * Results are briefly cached so header link prefetches do not re-query Postgres on every navigation.
+ * A failed query is distinct from a successful query that found no source data.
+ * Briefly cache errors to limit retries during maintenance and recheck promptly.
  */
 export async function getCoverageReadiness(nowMs = Date.now()): Promise<CoverageReadiness> {
-  if (!process.env.DATABASE_URL) return { employer: false, partD: false };
+  if (!process.env.DATABASE_URL) return { employer: "missing", partD: "missing" };
   if (readinessCache && nowMs < readinessCache.expiresAt) return readinessCache.value;
   if (readinessInFlight) return readinessInFlight;
 
   const pending = (async () => {
-    let errored = false;
-    const [employer, partD] = await Promise.all([
-      employerIndexReady(prisma, new Date(nowMs)).catch(() => {
-        errored = true;
-        return false;
-      }),
-      partDIndexReady().catch(() => {
-        errored = true;
-        return false;
-      }),
+    const [employer, partD] = await Promise.allSettled([
+      employerIndexReady(prisma, new Date(nowMs)),
+      partDIndexReady(),
     ]);
-    const value = { employer, partD };
-    if (!errored) {
-      readinessCache = { value, expiresAt: nowMs + READINESS_TTL_MS };
-    }
+    const status = (result: PromiseSettledResult<boolean>): CoverageIndexStatus =>
+      result.status === "rejected" ? "unavailable" : result.value ? "ready" : "missing";
+    const value = { employer: status(employer), partD: status(partD) };
+    const ttl = employer.status === "rejected" || partD.status === "rejected" ? UNAVAILABLE_TTL_MS : READINESS_TTL_MS;
+    readinessCache = { value, expiresAt: nowMs + ttl };
     return value;
   })();
 

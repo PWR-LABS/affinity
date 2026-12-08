@@ -113,7 +113,7 @@ export function GuruWorkspace(){
    if(next.proposedAction!=='none')setActionProposal(next.proposedAction);
    setEvidence(old=>[...fresh,...old.filter(e=>!fresh.some(n=>n.action===e.action))]);
    say(next.reply,fresh.filter(e=>next.evidenceIds.includes(e.id)).map(bindEvidence),'model');
-  }catch{continueGuided('Connected guru is unavailable for this turn. Your context is still here.');}
+  }catch{continueGuided('Connected guru is temporarily unavailable. Your answers are still here, and you can continue in guided mode.');}
   finally{if(id===chatSequence.current)setChatPending(false);}
  }
  async function ask(text:string){
