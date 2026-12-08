@@ -77,8 +77,12 @@ constants are `verify: true`; the live API APTC/CSR is authoritative).
 
 ## Deploy → affinity.pwr-labs.ai
 
-The app is a **stateless web service** (no database needed — nothing is stored). [`render.yaml`](render.yaml)
-is ready.
+The web process and Marketplace tools can run independently of Postgres. Employer lookups,
+Medicare drug checks and connected guru require the database. [`render.yaml`](render.yaml)
+uses the process-only `/api/health` check so database maintenance leaves the independent tools
+available. Use `/api/health?db=1` to check the database, or `/api/health?deep=1` to also check
+the Marketplace API. The dependency checks return 503 when a checked dependency fails.
+New releases still require Postgres for their startup schema checks.
 
 1. Render → **New → Blueprint** → point at `PWR-LABS/affinity`. It builds (`npm ci --include=dev && npm run build`)
    and serves (`npm run start`), health-checked at `/api/health`.

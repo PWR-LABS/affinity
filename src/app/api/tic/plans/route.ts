@@ -18,8 +18,8 @@ export async function GET(req: Request) {
     return NextResponse.json({ items: await searchTicPlans(prisma, q) });
   } catch {
     return NextResponse.json(
-      { items: [], error: "The commercial plan index isn't available in this environment yet." },
-      { status: 503 },
+      { items: [], error: "Employer plan search is temporarily unavailable. Try again in a few minutes." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

@@ -55,8 +55,8 @@ export async function GET(req: Request) {
     return NextResponse.json({ items: plans });
   } catch {
     return NextResponse.json(
-      { items: [], error: "The Medicare Part D index isn't available in this environment yet." },
-      { status: 503 },
+      { items: [], error: "Medicare drug checks are temporarily unavailable. Try again in a few minutes or use Medicare Plan Compare." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

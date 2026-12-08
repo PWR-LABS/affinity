@@ -17,7 +17,7 @@ import { guruOriginAllowed } from '@/lib/guru/origin';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const input=z.object({id:z.string().uuid(),history:historySchema.min(1),context:contextSchema,evidenceActions:z.array(z.enum(ACTIONS)).max(3)}).strict();
-const unavailable=()=>NextResponse.json({mode:'guided',error:'Connected AI is unavailable. Your guided workspace and coverage tools still work.'},{status:503,headers:{'Cache-Control':'no-store'}});
+const unavailable=()=>NextResponse.json({mode:'guided',error:'Connected guru is temporarily unavailable. You can continue in guided mode.'},{status:503,headers:{'Cache-Control':'no-store'}});
 export async function POST(req:Request){
  // Explicit deployment configuration is separate from implementing the feature.
  if(process.env.AFFINITY_GURU_ENABLED!=='1'||!process.env.AFFINITY_OPENAI_API_KEY)return unavailable();

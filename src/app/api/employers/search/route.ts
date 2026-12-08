@@ -40,8 +40,8 @@ export async function GET(req: Request) {
     });
   } catch {
     return NextResponse.json(
-      { items: [], error: "The employer EIN lookup isn't available in this environment yet." },
-      { status: 503 },
+      { items: [], error: "Employer search is temporarily unavailable. Try again in a few minutes." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

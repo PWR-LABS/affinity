@@ -13,7 +13,7 @@ export async function compactServingEnabled(stateRoot:string,db:PrismaClient,fet
  if(!stat.isFile()||(stat.mode&0o077)||stat.uid!==process.getuid?.()||await realpath(path)!==path)throw new Error('Unsafe compact serving configuration');
  const config=JSON.parse(await readFile(path,'utf8'));
  if(config.format!==COMPACT_FORMAT||config.enabled!==true)throw new Error('Invalid compact serving configuration');
- const response=await fetcher('https://affinity.pwr-labs.ai/api/health',{signal:AbortSignal.timeout(30000),redirect:'error'});
+ const response=await fetcher('https://affinity.pwr-labs.ai/api/health?db=1',{signal:AbortSignal.timeout(30000),redirect:'error'});
  if(!response.ok)throw new Error('Compact serving reader unavailable');const health=await response.json();
  if(health.status!=='ok'||!health.ticServingFormats?.includes(COMPACT_FORMAT))throw new Error('Compact serving reader unavailable');
  await db.ticNpiIndex.findFirst({select:{fileId:true}});return true;
@@ -35,7 +35,7 @@ export async function sharedPlansEnabled(stateRoot:string,db:PrismaClient,fetche
  try{s=await lstat(path);}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return false;throw e;}
  if(!s.isFile()||(s.mode&0o077)||s.uid!==process.getuid?.()||await realpath(path)!==path)throw new Error('Unsafe shared plan configuration');
  const config=JSON.parse(await readFile(path,'utf8'));if(config.format!==SHARED_PLAN_FORMAT||config.enabled!==true)throw new Error('Invalid shared plan configuration');
- const response=await fetcher('https://affinity.pwr-labs.ai/api/health',{signal:AbortSignal.timeout(30000),redirect:'error'});
+ const response=await fetcher('https://affinity.pwr-labs.ai/api/health?db=1',{signal:AbortSignal.timeout(30000),redirect:'error'});
  if(!response.ok)throw new Error('Shared plan reader unavailable');const health=await response.json();
  if(health.status!=='ok'||!health.ticPlanServingFormats?.includes(SHARED_PLAN_FORMAT))throw new Error('Shared plan reader unavailable');
  await db.ticPlanSet.findFirst({select:{id:true}});await db.ticPlanSetEntry.findFirst({select:{setId:true}});await db.ticFilePlanSet.findFirst({select:{fileId:true}});return true;

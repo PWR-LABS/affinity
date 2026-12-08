@@ -4,15 +4,19 @@ import type { CoverageReadiness } from "@/lib/coverage-readiness";
 
 interface CoverageTabsProps {
   active: "mine" | "employer" | "partd";
-  readiness: CoverageReadiness;
+  readiness?: CoverageReadiness;
 }
 
 export function CoverageTabs({ active, readiness }: CoverageTabsProps) {
   const tabs = [
-    { key: "mine" as const, href: "/verify/my-coverage", label: "My insurance", ready: null },
-    { key: "employer" as const, href: "/verify", label: "Employer doctor", ready: readiness.employer },
-    { key: "partd" as const, href: "/verify/medicare-drug", label: "Medicare drug", ready: readiness.partD },
+    { key: "mine" as const, href: "/verify/my-coverage", label: "My insurance", status: undefined },
+    { key: "employer" as const, href: "/verify", label: "Employer doctor", status: readiness?.employer },
+    { key: "partd" as const, href: "/verify/medicare-drug", label: "Medicare drug", status: readiness?.partD },
   ];
+  const statusLabels = {
+    employer: { ready: "Recent listings", missing: "Recent sources unavailable", unavailable: "Temporarily unavailable" },
+    partd: { ready: "Loaded", missing: "Index pending", unavailable: "Temporarily unavailable" },
+  };
 
   return (
     <nav className="coverage-tabs" aria-label="Coverage verification tools">
@@ -24,9 +28,9 @@ export function CoverageTabs({ active, readiness }: CoverageTabsProps) {
           aria-current={active === tab.key ? "page" : undefined}
         >
           <span>{tab.label}</span>
-          {tab.ready !== null && (
-            <span className="coverage-tab-status" data-ready={tab.ready ? "true" : "false"}>
-              {tab.key === "employer" ? (tab.ready ? "Recent listings" : "Recent sources unavailable") : (tab.ready ? "Loaded" : "Index pending")}
+          {tab.status && (
+            <span className="coverage-tab-status" data-ready={tab.status === "ready" ? "true" : "false"}>
+              {statusLabels[tab.key][tab.status]}
             </span>
           )}
         </Link>

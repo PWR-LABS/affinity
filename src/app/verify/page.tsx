@@ -29,8 +29,12 @@ export default async function Verify() {
 
       <CoverageTabs active="employer" readiness={readiness} />
 
-      {readiness.employer ? (
+      {readiness.employer === "ready" ? (
         <VerifyDoctor />
+      ) : readiness.employer === "unavailable" ? (
+        <CoverageUnavailable title="Employer doctor checks are temporarily unavailable.">
+          Try again in a few minutes. If you need an answer now, confirm the exact plan with your insurer and provider.
+        </CoverageUnavailable>
       ) : (
         <CoverageUnavailable title="Recent employer sources unavailable.">
           We do not currently have usable employer plan and provider listings with source dates within

@@ -116,6 +116,7 @@ function ExactPlanResults({ rows, plan }: { rows: PartDResultRow[]; plan: PartDP
   const listedCount = completedResults.filter((result) => result.value === "yes").length;
   const notListedCount = completedResults.filter((result) => result.value === "no").length;
   const unknownCount = completedResults.filter((result) => result.value === "unknown").length;
+  const uncheckedCount = rows.length - completedResults.length;
 
   return (
     <section className="partd-results" role="status" aria-live="polite" aria-label="Medication coverage results">
@@ -123,7 +124,7 @@ function ExactPlanResults({ rows, plan }: { rows: PartDResultRow[]; plan: PartDP
         <div>
           <p className="partd-results-kicker">{plan.contractYear} coverage results</p>
           <h2>
-            {rows.length} medication{rows.length === 1 ? "" : "s"} checked
+            {completedResults.length} medication{completedResults.length === 1 ? "" : "s"} checked
           </h2>
           <p className="partd-results-summary">
             {plan.planName} · {plan.contractId}-{plan.planId}
@@ -133,6 +134,7 @@ function ExactPlanResults({ rows, plan }: { rows: PartDResultRow[]; plan: PartDP
         <p className="partd-results-summary">
           {listedCount} listed · {notListedCount} not listed
           {unknownCount ? ` · ${unknownCount} unknown` : ""}
+          {uncheckedCount ? ` · ${uncheckedCount} could not be checked` : ""}
         </p>
       </div>
 

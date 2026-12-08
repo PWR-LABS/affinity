@@ -17,6 +17,7 @@ services:
     # Render sets NODE_ENV=production (which would otherwise skip devDependencies).
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start
+    # Web process only. Database diagnostics are available at /api/health?db=1.
     healthCheckPath: /api/health
     autoDeployTrigger: commit # deploy each commit pushed to the linked main branch.
     envVars:
