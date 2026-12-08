@@ -60,11 +60,16 @@ export function guidedContext(previous: GuruContext, message: string, question: 
  if (age !== undefined && Number(age) <= 120) next.age = String(Number(age));
 
  const household = answer.match(/\b(?:a\s+)?household of\s+(\d{1,2})\b|\b(?:household size is|household size\s*:)\s*(\d{1,2})\b/i);
- const size = household?.[1] ?? household?.[2] ?? (expected === 'householdSize' && /^\d{1,2}$/.test(answer) ? answer : undefined);
+ const onlyMe = (expected === 'income' || expected === 'householdSize' || expected === 'employerOffer') &&
+  /(?:^|[.!;]\s+)(?:it(?: is|'s|’s) just me|i am the only person seeking coverage)(?=$|[,;.!])/i.test(answer);
+ const size = household?.[1] ?? household?.[2] ?? (expected === 'householdSize' && /^\d{1,2}$/.test(answer) ? answer : undefined) ?? (onlyMe ? '1' : undefined);
  if (size && Number(size) >= 1 && Number(size) <= 12) next.householdSize = String(Number(size));
 
  const annual = answer.match(/\b(?:annual household income|household income)(?:\s+is|\s*:)?\s*(\$?[\d,.]+\s*[kK]?)/i)?.[1];
- const income = annual ? money(annual) : expected === 'income' ? money(answer) : undefined;
+ const firstClause = answer.split(/[.;!]\s+/, 1)[0];
+ const annualAnswer = firstClause === answer || /\b(?:a year|per year|annually)$/i.test(firstClause)
+  ? firstClause.replace(/^(?:about|around|roughly)\s+/i, '') : '';
+ const income = annual ? money(annual) : expected === 'income' ? money(annualAnswer) : undefined;
  if (income !== undefined) next.income = income;
 
  const year = answer.match(/\b(?:coverage year|plan year|coverage for|plans for)(?:\s+is|\s*:)?\s*(20\d{2})\b/i)?.[1]
@@ -76,7 +81,8 @@ export function guidedContext(previous: GuruContext, message: string, question: 
  else if (/^(?:i work(?:\s+(?:part|full)[ -]time)?|i am working|i'm working)(?:$|\s*[,;.!]|\s+and\b)/i.test(answer)) next.employment = 'working';
 
  if (/^(?:no (?:relevant )?employer offer(?: for anyone(?: in (?:my|our) household| seeking coverage)?)?|no one in (?:my|our) household has an employer offer)$/i.test(answer) ||
-     (expected === 'employerOffer' && /^(?:no|none|no one|nope)$/i.test(answer))) next.employerOffer = 'none';
+     (expected === 'employerOffer' && /^(?:no|none|no one|nope)$/i.test(answer)) ||
+     (onlyMe && size === '1' && /(?:^|[.!;,]\s+)(?:and\s+)?my (?:job|employer) (?:does not|doesn['’]t) offer (?:health insurance|insurance|coverage)(?=$|[.!;])/i.test(answer))) next.employerOffer = 'none';
  else if (/^(?:my employer|my job) (?:offers me|offered me) (?:insurance|coverage|health insurance)$/i.test(answer)) next.employerOffer = 'offered';
  else if (/^i (?:have|was offered) coverage through my (?:spouse|partner)(?:'s employer|'s job)$/i.test(answer)) next.employerOffer = 'offered_household';
 

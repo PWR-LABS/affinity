@@ -15,6 +15,7 @@ const questions = {
   'Check whether you can keep your doctor': [
     'Can I keep my doctor?', 'Is my specialist in network?', 'Can you check this doctor against my employer?',
     'I have my NPI and HIOS identifiers.', 'Can I keep my hospital?', 'Can you check my provider against this EIN?',
+    'Is my doctor in network on my employer plan versus that Bronze plan?',
   ],
   'Find Marketplace premium estimates': [
     'Can I see 2027 Marketplace plans?', 'How much would an ACA plan cost?',
@@ -23,6 +24,7 @@ const questions = {
   'Compare the premiums you’d pay': [
     'Compare my employer offer', 'Compare Medicaid vs. Marketplace premiums',
     'Will Marketplace be cheaper than my job plan?', 'I pay every two weeks via paycheck',
+    'The Compare page shows a Bronze plan. Can I compare its premiums with my employer plan?',
   ],
   'Check a Medicare Part D medication': [
     'Does Medicare Part D cover my prescription?', 'Which Medicare formulary lists this medication?',
@@ -33,6 +35,8 @@ const questions = {
   ],
   'Check doctors and medications on Marketplace plans': [
     'Is my prescription covered on Marketplace plans?', 'Can I compare ACA formularies for insulin?',
+    'The Compare page shows a $171/month Bronze plan. It reports my doctor out of network and metformin 500 mg covered. How should I verify both before I enroll?',
+    'Can I keep my doctor with this Silver plan?',
   ],
   'Get Medicare enrollment guidance': [
     'How do I sign up for Medicare?', 'Can I get Medicare at 65 if I still work?',
@@ -129,7 +133,7 @@ async function main() {
     await ask('Is a bicycle faster than walking?', 'Start with a question');
     await log.getByText(/What would you like to check/).waitFor();
     assert.equal(calls.length, 0, 'Asking or clarifying a question must not run a tool in guided mode');
-    passed.push('37 covered question variants and one unsupported question, with no automatic lookups');
+    passed.push('covered question variants and one unsupported question, with no automatic lookups');
 
     await ask('I lost Medicaid', 'Find coverage options');
     await button('Check Medicaid / Marketplace routes').click();
@@ -176,6 +180,9 @@ async function main() {
     assert.equal(await coverage.getByRole('link',{name:'Open Marketplace Compare',exact:true}).getAttribute('href'),'/plans?year=2027');
     assert.equal(await coverage.getByRole('button',{name:'Check issuer evidence'}).count(),0);
     await ask('Will one of these plans list my doctor?','Check doctors and medications on Marketplace plans');
+    assert.equal(calls.length,beforeCareHandoff);
+    await ask('The Compare page shows a $171/month Bronze plan. It reports my doctor out of network and metformin 500 mg covered. How should I verify both before I enroll?','Check doctors and medications on Marketplace plans');
+    assert.equal(await coverage.getByRole('heading',{name:'Compare the premiums you’d pay'}).count(),0);
     assert.equal(calls.length,beforeCareHandoff);
     await label('Use connected guru').uncheck();
     await ask('Find 2027 Marketplace plans','Find Marketplace premium estimates');
@@ -266,7 +273,7 @@ async function main() {
     modelResponse = {status:503,json:{mode:'guided'}};
     await label('Use connected guru').check();
     await ask('Can I see 2027 Marketplace plans?', 'Find Marketplace premium estimates');
-    await log.getByText(/Connected guru is unavailable/).waitFor();
+    await log.getByText(/Connected guru is temporarily unavailable/).waitFor();
     const beforeHandoff = calls.length;
     await ask('Does Medicare Part D cover my prescription?', 'Check a Medicare Part D medication');
     assert.equal(calls.length,beforeHandoff);

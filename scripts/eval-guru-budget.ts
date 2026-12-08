@@ -48,7 +48,7 @@ try{
   await verifyTestAllowance(reconnected);
   await fairUse(reconnected,second);
   await verifyUsageExport(reconnected,url);
-  console.log(JSON.stringify({state:'passed',checks:['two independent clients share the hard cap','concurrent reservations serialize','duplicate request identity is never redispatched','reservations survive disconnect/reconnect','ambiguous provider failure retains its reservation with no retry','mixed Terra and historical reservation amounts enforce both dollar caps','registered browser uses separate test quotas with the same site cap','concurrent visitor and network quotas','40th browser and 80th network attempts succeed; the next attempts are denied','monthly quotas and cookie reset backstop','historical accounting and pseudonym cleanup','numeric usage survives replay and exports through month-scoped authentication'],externalModelCalls:0}));
+  console.log(JSON.stringify({state:'passed',checks:['two independent clients share the hard cap','concurrent reservations serialize','duplicate request identity is never redispatched','reservations survive disconnect/reconnect','ambiguous provider failure retains its reservation with no retry','mixed Terra and historical reservation amounts enforce both dollar caps','registered browser uses separate test quotas with the same site cap','10 browser and 10 network attempts succeed per rolling minute; the next attempts are denied','40th browser and 80th network attempts succeed; the next attempts are denied','monthly quotas and cookie reset backstop','historical accounting and pseudonym cleanup','numeric usage survives replay and exports through month-scoped authentication'],externalModelCalls:0}));
  }finally{await reconnected.$disconnect();}
 }finally{await db.$disconnect();await second.$disconnect();}
 
@@ -125,7 +125,7 @@ async function fairUse(db:PrismaClient,second:PrismaClient){
  const limit=(scope:string,window:string)=>(e:unknown)=>e instanceof GuruLimitError&&e.scope===scope&&e.window===window&&e.retryAfter>0;
  const visitor=identity('burst');
  const results=await Promise.allSettled(Array.from({length:12},(_,i)=>reserve(visitor,i%2?db:second)));
- assert.equal(results.filter(r=>r.status==='fulfilled').length,3);
+ assert.equal(results.filter(r=>r.status==='fulfilled').length,10);
  await assert.rejects(reserve(visitor),limit('visitor','minute'));
  let calls=0;
  await assert.rejects(planTurn({model:'gpt-6.1-terra',message:'Compare my options',context:initialContext(2027),key:'synthetic',now:new Date(reviewedPricingDate),reserve:()=>reserve(visitor),fetcher:(async()=>{calls++;throw Error('must not dispatch');}) as typeof fetch}),limit('visitor','minute'));
@@ -133,6 +133,7 @@ async function fairUse(db:PrismaClient,second:PrismaClient){
  await reserve(identity('other'));
  // Fixture-owned rows only; advance synthetic usage outside the burst window.
  await db.$executeRaw`UPDATE "GuruReservation" SET "createdAt"=now()-interval '2 minutes' WHERE "visitorHash"=${visitor.visitorHash}`;
+ await reserve(visitor);
  const seed=async(who:ReturnType<typeof identity>,count:number,date:Date)=>{
   for(let i=0;i<count;i++)await db.$executeRaw`INSERT INTO "GuruReservation" (id,"reservedMicro","createdAt","visitorHash","networkHash") VALUES (${randomUUID()},50000,${date},${who.visitorHash},${who.networkHash})`;
  };

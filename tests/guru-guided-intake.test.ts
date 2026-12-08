@@ -48,6 +48,18 @@ test('guided intake uses explicit details without assuming other household offer
  assert.equal(guidedContext(next, 'I live in Pennsylvania', '').zip, '');
 });
 
+test('a compound intake answer keeps its annual income and explicitly single-person no-offer status', () => {
+ const initial = initialContext(2027);
+ const prompt = 'What is your estimated annual household income for 2027?';
+ const response = 'About $45,000 a year. It is just me, and my job does not offer insurance.';
+ const context = guidedContext(initial, response, prompt);
+ assert.equal(context.income, '45000');
+ assert.equal(context.householdSize, '1');
+ assert.equal(context.employerOffer, 'none');
+ assert.equal(guidedContext(initial, 'About $45,000 a year. My job does not offer insurance.', prompt).employerOffer, 'unknown');
+ assert.equal(guidedContext(initial, 'About $45,000 a year. It is just me, and my job does not offer insurance.', 'What premium were you quoted?').income, '');
+});
+
 test('guided corrections use the same dependent-field invalidation as the workspace', () => {
  const initial = { ...initialContext(2027), npi: '1234567890', doctorQuery: 'Dr Lee', premiumBasis: 'self' as const };
  const corrected = guidedContext(initial, 'My doctor is Dr Rivera', '');
