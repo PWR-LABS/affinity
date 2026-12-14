@@ -97,7 +97,7 @@ export default function MedicaidPage() {
       </section>
 
       <p className="medicaid-source-note">
-        Policy sources reviewed {MEDICAID_GUIDANCE_REVIEWED}. This is navigation and screening, not an
+        Federal guidance reviewed {MEDICAID_GUIDANCE_REVIEWED}. This is navigation and screening, not an
         eligibility determination or a way to submit a renewal. Your state Medicaid agency makes the
         final decision. Follow the date and instructions on your official notice.
       </p>
