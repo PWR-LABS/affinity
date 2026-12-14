@@ -55,7 +55,8 @@ export async function POST(req:Request){
    return withCookie(NextResponse.json({error:'Guru could not read this request.'},{status:400,headers:{'Cache-Control':'no-store'}}));
   }
   // No request body, raw upstream error, credentials or identifiers in logs.
-  console.warn('[guru] Connected turn unavailable',failureStage,error instanceof GuruProviderError?error.status:'');
+  const providerFailure=error instanceof GuruProviderError?` ${error.status} ${error.code??'unclassified'}`:'';
+  console.warn(`[guru] Connected turn unavailable: ${failureStage}${providerFailure}`);
   return withCookie(unavailable());
  }
 }
