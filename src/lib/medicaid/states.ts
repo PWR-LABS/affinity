@@ -88,6 +88,21 @@ export interface FeaturedMedicaidChange {
   sources: readonly { label: string; url: string }[];
 }
 
+export const OHIO_MEDICAID_TRANSITION = {
+  checks: "Ohio’s Group VIII guidance says work and community-engagement checks start January 1, 2027 for affected adults. Exemptions apply. Ohio first uses available data and may ask you for more information.",
+  announcement: "In a December 11 statement to Signal Cleveland, the Ohio Department of Medicaid said it plans to use the six-month transition and would keep existing coverage from ending solely for failure to meet the new work rule during that period.",
+  approval: "The federal option can cover relevant applications received and renewals started through June 30, 2027, subject to CMS approval of the state’s mitigation plan.",
+  caseReview: "State assessments, notice deadlines, and other eligibility rules still apply.",
+  notice: "Respond to work verification and renewal notices by the deadline on the notice. Keep your Ohio Benefits contact details current.",
+  application: "Apply through Ohio Benefits or contact your county Department of Job and Family Services. Ohio reviews each application and decides whether you qualify.",
+  sources: {
+    state: { label: "Ohio Group VIII guidance (PDF)", url: "https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/Providers/group-viii/Group_VIII_Partner_Packet_08132026.pdf" },
+    announcement: { label: "Ohio’s December 11 announcement via Signal Cleveland", url: "https://signalcleveland.org/ohio-to-delay-enforcement-of-medicaid-work-rules/" },
+    cms: { label: "CMS transition guidance (PDF)", url: "https://www.medicaid.gov/federal-policy-guidance/downloads/smd26006.pdf#page=2" },
+    marketplace: { label: "Marketplace enrollment deadlines", url: "https://www.healthcare.gov/quick-guide/dates-and-deadlines/" },
+  },
+} as const;
+
 export const FEATURED_MEDICAID_CHANGES: readonly FeaturedMedicaidChange[] = [
   {
     code: "NY",
@@ -113,17 +128,14 @@ export const FEATURED_MEDICAID_CHANGES: readonly FeaturedMedicaidChange[] = [
     facts: [
       "Ohio law calls for six-month eligibility reviews for the expansion group to the extent federal law permits.",
       "CMS says the federal six-month schedule begins with applicable renewals scheduled on or after January 1, 2027.",
-      "Ohio’s Group VIII guidance says work and community-engagement checks start January 1 for affected adults. Exemptions apply. Ohio first uses available data and may ask you for more information.",
-      "In a December 11 statement to Signal Cleveland, the Ohio Department of Medicaid said it plans to use the six-month transition and would keep existing coverage from ending solely for failure to meet the new work rule during that period.",
-      "The federal option can cover relevant applications received and renewals started through June 30, 2027, subject to CMS approval of the state’s mitigation plan. State assessments, notice deadlines, and other eligibility rules still apply. Marketplace enrollment has separate deadlines.",
+      OHIO_MEDICAID_TRANSITION.checks,
+      OHIO_MEDICAID_TRANSITION.announcement,
+      `${OHIO_MEDICAID_TRANSITION.approval} ${OHIO_MEDICAID_TRANSITION.caseReview} Marketplace enrollment has separate deadlines.`,
     ],
-    action: "Keep your Ohio Benefits contact details current and respond to work verification and renewal notices by the deadline on the notice. If you’re applying for the first time, use Ohio Benefits or contact your county Department of Job and Family Services. Ohio reviews each application and decides whether you qualify.",
+    action: `${OHIO_MEDICAID_TRANSITION.notice} If you’re applying for the first time, use Ohio Benefits or contact your county Department of Job and Family Services. Ohio reviews each application and decides whether you qualify.`,
     sources: [
       { label: "Ohio law", url: "https://codes.ohio.gov/ohio-revised-code/section-5163.11" },
-      { label: "Ohio Group VIII guidance (PDF)", url: "https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/Providers/group-viii/Group_VIII_Partner_Packet_08132026.pdf" },
-      { label: "Ohio’s December 11 announcement via Signal Cleveland", url: "https://signalcleveland.org/ohio-to-delay-enforcement-of-medicaid-work-rules/" },
-      { label: "CMS transition guidance (PDF)", url: "https://www.medicaid.gov/federal-policy-guidance/downloads/smd26006.pdf#page=2" },
-      { label: "Marketplace enrollment deadlines", url: "https://www.healthcare.gov/quick-guide/dates-and-deadlines/" },
+      ...Object.values(OHIO_MEDICAID_TRANSITION.sources),
     ],
   },
 ];
