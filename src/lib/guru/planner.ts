@@ -10,6 +10,16 @@ export const RESERVATION_MICRO=50_000; // $0.05, retained even after timeout or 
 export const TERRA_RESERVATION_MICRO=30_000;
 export type ReservationMicro=typeof RESERVATION_MICRO|typeof TERRA_RESERVATION_MICRO;
 
+const PROVIDER_ERROR_CODES = [
+ 'invalid_api_key', 'insufficient_quota', 'model_not_found', 'rate_limit_exceeded',
+ 'billing_hard_limit_reached', 'unsupported_parameter', 'missing_required_parameter',
+ 'invalid_json_schema', 'invalid_request_error',
+] as const;
+type ProviderErrorCode=typeof PROVIDER_ERROR_CODES[number];
+export class GuruProviderError extends Error {
+ constructor(readonly status:number,readonly code?:ProviderErrorCode){super('Guru provider rejected the request');}
+}
+
 export function plannerBody(model:string,message:string,context:GuruContext){
  if(!MODEL_IDS.includes(model as typeof MODEL_IDS[number]))throw Error('Unreviewed model');
  const properties:Record<string,unknown>={};
@@ -49,6 +59,7 @@ export async function dispatchModel(options:{
  now?:Date;
  checkPricing?:(model:typeof MODEL_IDS[number])=>Promise<PricingReceipt>;
  recordUsage?:(usage:AttemptUsage)=>Promise<void>;
+ onDispatch?:()=>void;
 }){
  const body=options.body;
  const model=MODEL_IDS.find(id=>id===options.model);
@@ -69,9 +80,14 @@ export async function dispatchModel(options:{
   if(!(upperMicro<=reservedMicro))throw Error('Model turn exceeds its upper reservation');
  }
  await options.reserve(reservedMicro);
+ options.onDispatch?.();
  // No retries and no refund: a lost response can still be charged upstream.
  const response=await(options.fetcher??fetch)('https://api.openai.com/v1/responses',{method:'POST',redirect:'error',headers:{authorization:`Bearer ${options.key}`,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
- if(!response.ok)throw Error('Planner unavailable');
+ if(!response.ok){
+  const failure=await response.json().catch(()=>null);
+  const code=PROVIDER_ERROR_CODES.find(known=>known===failure?.error?.code||known===failure?.error?.type);
+  throw new GuruProviderError(response.status,code);
+ }
  const data=await response.json();
  if(typeof data.model!=='string'||!(data.model===options.model||data.model.startsWith(options.model+'-')))throw Error('Unexpected planner model');
  if(options.recordUsage&&pricing){

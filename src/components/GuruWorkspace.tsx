@@ -8,6 +8,7 @@ import { DEFAULT_MARKETPLACE_PLAN_YEAR, SUPPORTED_MARKETPLACE_PLAN_YEARS, stateB
 import { actionInput, comparePremiums, evidenceFrom, hasMarketplacePlanOptions, initialContext, requestKey, suggestTask, taskStep, guidedReply, missingQuestion, offerHandoff, CONTEXT_LABELS, GUIDED_HANDOFFS, contextValue, reconcileContext, type Action, type Evidence, type GuidedTask, type GuruContext, type Step } from '@/lib/guru/workspace';
 import { applyProposal, changedProposalFields, type Proposal } from '@/lib/guru/proposal';
 import { guidedContext } from '@/lib/guru/guided-intake';
+import { ohioPolicyAnswer } from '@/lib/guru/ohio-medicaid';
 import { useGuruStore,useGuruMemory } from './GuruContext';
 import { Typeahead,type Suggestion } from './Typeahead';
 import { conversationSchema,referencedEvidenceSchema,modelHistory,superseded,bindEvidence,type ChatMessage } from '@/lib/guru/chat';
@@ -44,6 +45,10 @@ export function GuruWorkspace(){
  const [availability,setAvailability]=useState<'unknown'|'ready'|'unavailable'>('unknown');
  const chatSequence=useRef(0),chatController=useRef<AbortController|null>(null);
  const [messages,setMessages]=useGuruMemory<ChatMessage[]>('conversation',[{role:'guru',text:'What would you like to work out about your coverage? Ask a question or try one of the examples below.'}]);
+ const [policyQuestion,setPolicyQuestion]=useGuruMemory<{
+  text:string;state:string;previousTopic:Parameters<typeof ohioPolicyAnswer>[2];
+ }|null>('ohio-policy-question',null);
+ const policy=policyQuestion?ohioPolicyAnswer(policyQuestion.text,policyQuestion.state,policyQuestion.previousTopic):undefined;
  const logRef=useRef<HTMLDivElement>(null);
  const questionRef=useRef<HTMLTextAreaElement>(null);
  useEffect(()=>{if(logRef.current)logRef.current.scrollTop=logRef.current.scrollHeight;},[messages]);
@@ -54,7 +59,7 @@ export function GuruWorkspace(){
  const [walkthrough,setWalkthrough]=useState(0);
  const answerRef=useRef<HTMLDivElement>(null);
  const workbenchRef=useRef<HTMLDivElement>(null);
- useEffect(()=>{if(workbenchRef.current)workbenchRef.current.scrollTop=0;},[task]);
+ useEffect(()=>{if(workbenchRef.current)workbenchRef.current.scrollTop=0;},[task,policyQuestion]);
  function update<K extends keyof GuruContext>(key:K,value:GuruContext[K]){
   if(key==='planId'||key==='planIdType')store?.setMemory(old=>({...old,'network-plan':null}));
   const next=reconcileContext(current.current,{...current.current,[key]:value});current.current=next;setContext(next);
@@ -127,6 +132,14 @@ export function GuruWorkspace(){
   sequence.current++;controller.current?.abort();setPending(null);
   setDraft('');setError('');setWalkthrough(0);
   const history:ChatMessage[]=[...messages.slice(-23),{role:'you',text:text.trim().slice(0,1500)}];setMessages(history);
+  const policyInput={text:history.at(-1)!.text,state:current.current.state,previousTopic:policy?.topic??null};
+  const answer=ohioPolicyAnswer(policyInput.text,policyInput.state,policyInput.previousTopic);
+  setPolicyQuestion(answer?policyInput:null);
+  if(answer){
+   setTask(null);
+   say(answer.paragraphs.join('\n\n'));
+   return;
+  }
   if(connected&&!(nextTask&&nextTask in GUIDED_HANDOFFS)){await respond(history,evidence,nextTask);return;}
   continueInGuidedMode(history,nextTask);
  }
@@ -230,13 +243,13 @@ export function GuruWorkspace(){
       </div>;
      })}
     </div>
-    {!task&&!chatPending&&<div className="guru-suggestions">{['I lost Medicaid','Can I keep my doctor?','Compare my employer offer'].map(text=><button type="button" key={text} onClick={()=>{void ask(text);questionRef.current?.focus({preventScroll:true});}}>{text}</button>)}</div>}
+    {!task&&!policy&&!chatPending&&<div className="guru-suggestions">{['I lost Medicaid','Can I keep my doctor?','Compare my employer offer'].map(text=><button type="button" key={text} onClick={()=>{void ask(text);questionRef.current?.focus({preventScroll:true});}}>{text}</button>)}</div>}
     <form className="guru-composer" onSubmit={e=>{e.preventDefault();ask(draft);}}>
      <label htmlFor="guru-question">What would you like to work out?</label>
      <textarea ref={questionRef} id="guru-question" value={draft} maxLength={1500} rows={2} onChange={e=>setDraft(e.target.value)} placeholder="I work part time. What are my coverage options?"/>
      <button className="primary" type="submit" disabled={!draft.trim()||chatPending}>{chatPending?'Thinking…':'Send to guru'}</button>
     </form>
-    {task&&<a className="guru-pane-link" href="#guru-workbench">Continue in the coverage workspace ↓</a>}
+    {(task||policy)&&<a className="guru-pane-link" href="#guru-workbench">Continue in the coverage workspace ↓</a>}
     <div className="guru-conversation-footer">
      <div className="guru-conversation-controls">
       <label className="guru-ai-choice">
@@ -257,7 +270,14 @@ export function GuruWorkspace(){
     <h2 id="guru-workbench-title">Your coverage workspace</h2>
     <div ref={workbenchRef} className="guru-workbench-content" role="region" aria-label="Coverage guidance" tabIndex={0}>
     <a className="guru-pane-link" href="#guru-conversation">↑ Back to guru chat</a>
-    {task?<div className="guru-current-task"><h3>{handoff?.title??(task==='plans'?'Find Marketplace premium estimates':WORKBENCH_TITLES[taskStep(task)])}</h3></div>:<div className="guru-current-task">
+    {policy?<><div className="guru-current-task"><h3>{policy.title}</h3></div>
+     <div className="guru-step-content">
+      {policy.paragraphs.map(paragraph=><p key={paragraph}>{paragraph}</p>)}
+      <div className="guru-actions">{policy.links.map(link=>link.url.startsWith('/')?
+       <Link key={link.url} href={link.url}>{link.label}</Link>:
+       <a key={link.url} href={link.url} target="_blank" rel="noreferrer">{link.label}</a>)}</div>
+     </div>
+    </>:task?<div className="guru-current-task"><h3>{handoff?.title??(task==='plans'?'Find Marketplace premium estimates':WORKBENCH_TITLES[taskStep(task)])}</h3></div>:<div className="guru-current-task">
      <h3>{chatPending?'Waiting for guru…':'Start with a question'}</h3>
      <p>Once you send a message, this workspace will show what to check, what information you need, and any results.</p>
     </div>}
@@ -321,7 +341,7 @@ export function GuruWorkspace(){
     {task==='how'&&<div className="guru-step-content"><ol className="guru-walkthrough">{['Confirm the exact coverage option, people covered and effective year.','Check the insurer’s current network and formulary with your doctor and pharmacy.','Confirm eligibility, savings and enrollment deadlines with the official service before changing coverage.'].map((text,i)=><li key={text} aria-current={walkthrough===i?'step':undefined}>{text}</li>)}</ol><div className="guru-actions"><button type="button" onClick={()=>setWalkthrough((walkthrough+1)%3)}>{walkthrough===2?'Replay walkthrough':'Next confirmation'}</button><Link href="/how-it-works">Read how the evidence works</Link><Link href="/sources">Sources and freshness</Link></div><p>Missing evidence stays unknown. Conflicting or stale sources require confirmation; counting sources does not settle the conflict.</p></div>}
     {pending&&<p role="status">Checking {pending==='network'?'issuer evidence':'your coverage inputs'}…</p>}
     {error&&<p className="elig-error" role="alert">{error}</p>}
-    <div ref={answerRef} tabIndex={-1} className="guru-evidence" aria-label="Evidence and next steps">{activeEvidence.map(e=><article key={e.action} id={`guru-evidence-${e.action}`}><p className="guru-eyebrow">{e.action==='premium'?'Your stated assumptions':'Tool result'}</p><h3>{e.title}</h3><dl>{e.facts.map((f,i)=><div key={i}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl><p className="field-help">Checked {new Date(e.observedAt).toLocaleString()}. This lookup time does not renew a source’s date.</p><ul>{e.notes.map((n,i)=><li key={i}>{n}</li>)}</ul>
+    <div ref={answerRef} tabIndex={-1} className="guru-evidence" aria-label="Evidence and next steps">{!policy&&activeEvidence.map(e=><article key={e.action} id={`guru-evidence-${e.action}`}><p className="guru-eyebrow">{e.action==='premium'?'Your stated assumptions':'Tool result'}</p><h3>{e.title}</h3><dl>{e.facts.map((f,i)=><div key={i}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl><p className="field-help">Checked {new Date(e.observedAt).toLocaleString()}. This lookup time does not renew a source’s date.</p><ul>{e.notes.map((n,i)=><li key={i}>{n}</li>)}</ul>
       {hasMarketplacePlanOptions(e)&&<div className="guru-actions"><Link href={marketplacePlansHref}>Compare these plans with doctors and medications</Link><a href={officialMarketplacePlansHref} target="_blank" rel="noreferrer">See official Marketplace plans</a></div>}
       {connected&&<div className="guru-actions"><button type="button" className="btn-outlined" disabled={chatPending||pending!==null} onClick={()=>explainResult(e)} aria-label={`Explain with guru (${RESULT_LABEL[e.action].toLowerCase()})`}>Explain with guru</button></div>}
     </article>)}</div>
