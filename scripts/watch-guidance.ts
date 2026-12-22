@@ -3,7 +3,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { FEDERAL_MEDICAID_CHANGES, MEDICAID_GUIDANCE_REVIEWED, medicaidGuidanceCurrent } from "@/lib/medicaid/federal";
-import { FEATURED_MEDICAID_CHANGES } from "@/lib/medicaid/states";
+import { FEATURED_MEDICAID_CHANGES, OHIO_MEDICAID_GUIDANCE_REVIEWED, ohioMedicaidGuidanceCurrent } from "@/lib/medicaid/states";
 
 const BASELINE = "src/lib/medicaid/guidance-observations.json";
 export const GUIDANCE_FINGERPRINT_VERSION = 2;
@@ -81,10 +81,13 @@ export async function watchGuidance(options: { baseline?: { fingerprintVersion?:
     } catch { /* Fixed status only; never persist raw source bodies or exception URLs. */ }
     records.push({ ...source, status, httpStatus, sha256 });
   }
-  const reviewOverdue = !medicaidGuidanceCurrent(options.now);
-  const fingerprint = createHash("sha256").update(JSON.stringify({ fingerprintVersion: GUIDANCE_FINGERPRINT_VERSION, records, reviewOverdue })).digest("hex");
+  const federalReviewOverdue = !medicaidGuidanceCurrent(options.now);
+  const ohioReviewOverdue = !ohioMedicaidGuidanceCurrent(options.now);
+  const reviewOverdue = federalReviewOverdue || ohioReviewOverdue;
+  const fingerprint = createHash("sha256").update(JSON.stringify({ fingerprintVersion: GUIDANCE_FINGERPRINT_VERSION, records, federalReviewOverdue, ohioReviewOverdue })).digest("hex");
   return { observedAt: new Date(options.now ?? Date.now()).toISOString(), fingerprintVersion: GUIDANCE_FINGERPRINT_VERSION,
-    baselineVersion: options.baseline?.fingerprintVersion ?? null, fingerprint, lastPolicyReview: MEDICAID_GUIDANCE_REVIEWED, reviewOverdue,
+    baselineVersion: options.baseline?.fingerprintVersion ?? null, fingerprint, lastPolicyReview: MEDICAID_GUIDANCE_REVIEWED, lastOhioPolicyReview: OHIO_MEDICAID_GUIDANCE_REVIEWED,
+    federalReviewOverdue, ohioReviewOverdue, reviewOverdue,
     needsReview: reviewOverdue || records.some((record) => record.status !== "unchanged_observation"), records,
     scope: "Source reachability and normalized-content change detection, including publication discovery. A matching hash or HTTP 200 does not approve a policy statement or application path." };
 }

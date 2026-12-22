@@ -7,8 +7,10 @@ import {
   featuredMedicaidChange,
   medicaidChangeUrl,
   medicaidResourceByCode,
+  OHIO_MEDICAID_GUIDANCE_REVIEWED_DAY,
+  ohioMedicaidGuidanceCurrent,
 } from "@/lib/medicaid/states";
-import { FEDERAL_MEDICAID_CHANGES, MEDICAID_GUIDANCE_REVIEWED, MEDICAID_GUIDANCE_REVIEWED_DAY } from "@/lib/medicaid/federal";
+import { FEDERAL_MEDICAID_CHANGES, MEDICAID_GUIDANCE_REVIEWED, MEDICAID_GUIDANCE_REVIEWED_DAY, medicaidGuidanceCurrent } from "@/lib/medicaid/federal";
 
 test("covers all 50 states plus the District of Columbia exactly once", () => {
   assert.equal(STATE_MEDICAID_RESOURCES.length, 51);
@@ -54,4 +56,21 @@ test("federal renewals, work checks and the state transition keep separate scope
     assert.match(change.sourceUrl, /^https:\/\//);
     assert.match(change.kicker, /2027/);
   }
+});
+
+
+test("the Ohio transition has an independent dated review and official state and CMS sources", () => {
+  const ohio = featuredMedicaidChange("OH")!;
+  const facts = ohio.facts.join(" ");
+  assert.match(facts, /otherwise eligible applicants and current members.*solely/);
+  assert.match(facts, /subject to CMS approval.*has yet to be verified/);
+  assert.match(facts, /income and residency.*denial or loss/);
+  assert.match(ohio.action, /deadline on the notice/);
+  assert.ok(ohio.sources.some(source => source.url.startsWith("https://medicaid.ohio.gov/resources-for-providers/")));
+  assert.ok(ohio.sources.some(source => source.url.startsWith("https://www.cms.gov/newsroom/press-releases/")));
+  const start = Date.parse(`${OHIO_MEDICAID_GUIDANCE_REVIEWED_DAY}T00:00:00Z`);
+  assert.equal(ohioMedicaidGuidanceCurrent(start - 1), false);
+  assert.equal(ohioMedicaidGuidanceCurrent(Date.parse("2027-01-01")), true);
+  assert.equal(medicaidGuidanceCurrent(Date.parse("2027-01-01")), false);
+  assert.equal(ohioMedicaidGuidanceCurrent(start + 30 * 86_400_000), false);
 });
