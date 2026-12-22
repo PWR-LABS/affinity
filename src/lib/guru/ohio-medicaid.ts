@@ -1,5 +1,4 @@
-import { medicaidGuidanceCurrent } from '../medicaid/federal';
-import { medicaidResourceByCode, OHIO_MEDICAID_TRANSITION as ohio, STATE_MEDICAID_RESOURCES } from '../medicaid/states';
+import { medicaidResourceByCode, OHIO_MEDICAID_TRANSITION as ohio, ohioMedicaidGuidanceCurrent, STATE_MEDICAID_RESOURCES } from '../medicaid/states';
 
 const workRule = /\b(?:group viii|community[- ]engagement|work[- ]verification|work (?:rule|requirements?|hours))\b/i;
 const application = /\b(?:first[- ]time|new applicant|apply(?:ing)?|application|automatic(?:ally)?)\b/i;
@@ -36,7 +35,7 @@ export function ohioPolicyAnswer(
       topic: 'marketplace',
       title: 'Marketplace enrollment dates',
       paragraphs: [
-        ...(january2027 ? ['HealthCare.gov listed December 15, 2026 as the deadline to enroll for coverage starting January 1, 2027.'] : []),
+        ...(january2027 ? ['As checked December 22, 2026, HealthCare.gov announced an extended December 22 deadline for coverage starting January 1, 2027. Confirm current dates directly with the Marketplace.'] : []),
         'Marketplace enrollment follows its own schedule. Check the HealthCare.gov dates for your coverage year separately from Ohio’s Medicaid transition.',
       ],
       links: [ohio.sources.marketplace],
@@ -52,8 +51,8 @@ export function ohioPolicyAnswer(
   const title = { notice: 'Ohio Medicaid notices', application: 'Applying for Ohio Medicaid', transition: 'Ohio Medicaid transition' }[topic];
   const nextStep = topic === 'notice' ? ohio.notice : topic === 'application' ? ohio.application
     : 'Use Ohio Benefits or contact your county Department of Job and Family Services to verify what applies to your case.';
-  if (!medicaidGuidanceCurrent(now)) {
-    return { topic, title, paragraphs: [nextStep, 'Check the current Ohio and CMS guidance for the status of the transition.'], links: [ohioBenefits, ohio.sources.state, ohio.sources.cms] };
+  if (!ohioMedicaidGuidanceCurrent(now)) {
+    return { topic, title, paragraphs: [nextStep, 'Check the current Ohio and CMS guidance for the status of the transition.'], links: [ohioBenefits, ohio.sources.state, ohio.sources.announcement, ohio.sources.cms, ohio.sources.cmsAnnouncement] };
   }
 
   return {
@@ -61,8 +60,9 @@ export function ohioPolicyAnswer(
     paragraphs: [
       nextStep,
       `${ohio.checks} ${ohio.announcement}`,
-      `${ohio.approval} Public Ohio-specific CMS approval has yet to be verified in our review. ${ohio.caseReview}`,
+      `${ohio.approval} ${ohio.caseReview}`,
+      ohio.afterTransition,
     ],
-    links: [ohioBenefits, stateGuidance, ohio.sources.state, ohio.sources.announcement, ohio.sources.cms],
+    links: [ohioBenefits, stateGuidance, ohio.sources.state, ohio.sources.announcement, ohio.sources.cms, ohio.sources.cmsAnnouncement],
   };
 }

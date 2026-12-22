@@ -2,8 +2,8 @@
 export const MEDICAID_GUIDANCE_REVIEWED = "November 29, 2026";
 /** Review date has day precision; fetching a page does not renew this review. */
 export const MEDICAID_GUIDANCE_REVIEWED_DAY = "2026-11-29";
-export function medicaidGuidanceCurrent(now = Date.now()) {
-  const reviewed = Date.parse(`${MEDICAID_GUIDANCE_REVIEWED_DAY}T00:00:00Z`);
+export function medicaidGuidanceCurrent(now = Date.now(), reviewedDay = MEDICAID_GUIDANCE_REVIEWED_DAY) {
+  const reviewed = Date.parse(`${reviewedDay}T00:00:00Z`);
   return now >= reviewed && now - reviewed < 30 * 24 * 60 * 60 * 1000;
 }
 
