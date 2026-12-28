@@ -1,19 +1,39 @@
 # [affinity.]
 
-**[PWR] LABS product lane** — nationwide Medicaid navigation plus ACA Marketplace plan comparison: get to the right state coverage decision, then compare net premiums and what the Marketplace reports about *your* doctors and *your* medications. Confirm coverage before enrolling.
+**[affinity.]** helps people navigate Medicaid, compare ACA Marketplace plans, and check what published sources say about their doctors, medications, and coverage. It is free and neutral. Start with [guru](https://affinity.pwr-labs.ai/) for a guided next step or go directly to the relevant tool.
 
-**Vision:** [`docs/AFFINITY_PRODUCT_VISION.md`](docs/AFFINITY_PRODUCT_VISION.md) · **Doctrine:** [`docs/PRODUCT_DOCTRINE.md`](docs/PRODUCT_DOCTRINE.md) · **Outside-In evaluation:** [`docs/PILOT_EVALUATION.md`](docs/PILOT_EVALUATION.md) · **Changelog:** [`CHANGELOG.md`](CHANGELOG.md)
-**Claude Code entry:** [`CLAUDE.md`](CLAUDE.md)
-**2027 support, live November 3, 2026:** explicit 2026/2027 selection, year-specific routing and quote context are deployed. The verified CMS catalog currently selects 2027 by default. [Activation evidence](docs/evaluation/2026-11-03-updater-activation.md) records the responding release and source-pair checks; the earlier [readiness audit](docs/PLAN_YEAR_2027_READINESS.md) and [candidate record](docs/evaluation/2026-11-03-plan-year-candidate.md) remain historical evidence.
-**Freshness updater:** the [updater](docs/FRESHNESS_UPDATER.md) derives accepted years/default/routing from validated CMS data, enforces expiry, and runs daily catalog and policy-source checks in GitHub Actions. The first manually dispatched cloud run passed, including deployed-release readback. Policy meaning requires review, and employer/Medicare indexes remain separate source contracts.
+[Product vision](docs/AFFINITY_PRODUCT_VISION.md) · [Product doctrine](docs/PRODUCT_DOCTRINE.md) · [Outside-In evaluation](docs/PILOT_EVALUATION.md) · [Changelog](CHANGELOG.md) · [Claude Code entry](CLAUDE.md)
 
-**guru development checkpoint:** the guru-first conversational workspace carries recent history and shared context, proposes edits/checks for confirmation, explains server-resolved evidence, and visibly supersedes earlier claims when inputs or source facts change. Local browser checks, the eight-case real-model exercise and two targeted repair probes are recorded; the private interactive walkthrough remains an acceptance gate. Public connected AI is off by default; recurring allowance and deployment are separate decisions. [Workspace contract](docs/GURU_WORKSPACE.md) · [State-contract repair and synthetic checks](docs/evaluation/guru-state-contract-repair.md) · [Conversation demo and remaining gates](docs/evaluation/2026-11-09-guru-conversation-demo.md) · [Three-model baseline](docs/evaluation/2026-11-09-guru-model-benchmark.md).
+## What the public app supports
 
-**Bucket:** green healthcare/biotech family. Brand accent green `#2d9c4a`.
+| Start here | What you can do |
+| --- | --- |
+| [guru](https://affinity.pwr-labs.ai/) | Work through Discover, Coverage, Compare, and How in a guided workspace. It shares your choices across the site and uses them to suggest a next step. |
+| [Discover](https://affinity.pwr-labs.ai/discover) and the [Medicaid desk](https://affinity.pwr-labs.ai/medicaid) | Find official application and renewal routes for all 50 states and D.C. and see the New York and Ohio policy watches when their review is current. Screening gives estimates where the official feed supports them. Your state makes the eligibility decision, and your notice controls your deadline. |
+| [Coverage](https://affinity.pwr-labs.ai/verify/my-coverage) | Find official Ohio insurer member portals. With qualifying source data, [check issuer-file listings for an employer plan](https://affinity.pwr-labs.ai/verify) or use the [Medicare Part D formulary tools](https://affinity.pwr-labs.ai/verify/medicare-drug). Confirm the exact plan and your own coverage with the insurer. |
+| [Compare](https://affinity.pwr-labs.ai/plans) | Compare Marketplace-reported doctor and medication matches, estimated net monthly and annualized premiums, deductibles, and out-of-pocket maximums. Annualized premium excludes care spending. |
+| [How](https://affinity.pwr-labs.ai/how-it-works) | Find out what to confirm with the state, Marketplace, insurer, or provider before you act. |
 
-## The wedge
+### Optional connected guru
 
-Provider networks and formularies can change or disagree across sources. If you trust an "in-network" label blindly, you may choose a plan that does not work for your care. The live [affinity.] ACA board identifies Marketplace-reported matches and tells users what to confirm before enrollment. Independent issuer-file reconciliation exists in the tested engine, but is not yet wired into the public ACA experience. The board shows net monthly and annual premiums, deductibles, and out-of-pocket maximums; it does not yet estimate full annual care spending.
+Guided mode works without a model. If you select **Use connected guru** and send a request handled by connected mode, recent chat, confirmed workspace inputs, and relevant tool evidence are sent through [affinity.] to OpenAI for text guidance. You confirm suggested edits and checks. Supported Ohio policy questions use reviewed answers in either mode. If connected mode is unavailable, guided mode remains available.
+
+The app does not require an account or save household answers or guru transcripts. The connected-mode fair-use ledger keeps limited request, usage, and pseudonymous browser and network records. Provider handling follows its own policies. [Privacy and data flow](https://affinity.pwr-labs.ai/privacy)
+
+### Source and coverage limits
+
+The Marketplace catalog provides year and routing metadata for 2026 and 2027 and selects the verified default when current. Expired metadata pauses supported estimates and points to official services. Medicaid policy summaries, employer files, and Part D indexes have separate review or readiness requirements. Consult the live [Sources and freshness](https://affinity.pwr-labs.ai/sources) page or [status endpoint](https://affinity.pwr-labs.ai/api/freshness).
+
+The public ACA board reports the Marketplace feed. Independent issuer reconciliation, full annual care-cost ranking, and coverage grades are tested engine capabilities. Employer evidence is limited to selected sources and exact listings. Missing or stale evidence stays unknown. Part D listings are source-reported and depend on which formulary data are loaded. Check your exact plan, dates, provider, and medication with the appropriate official source before enrolling or changing coverage.
+
+### Release checkpoints
+
+- **November 3, 2026:** Year-specific 2026/2027 routing and quote context shipped, with 2027 selected by the verified catalog at activation. [Activation evidence](docs/evaluation/2026-11-03-updater-activation.md) · [Readiness audit](docs/PLAN_YEAR_2027_READINESS.md)
+- **November 15, 2026:** Public guided and optional connected text guru shipped with fair-use and spend controls. The release record documents bounded hosted checks from that date. [Release evidence](docs/evaluation/2026-11-15-guru-release.md)
+- **December 8, 2026:** The shared-network allowance rose to 20 attempts per rolling minute. Each ordinary browser still has a 10-attempt rolling-minute limit, and longer-window and site limits also apply. [Shared-network change](https://github.com/PWR-LABS/affinity/pull/66)
+- **December 14, 2026:** The Medicaid desk and both guru modes began sharing reviewed Ohio work-rule transition language and separate next steps for notices, first-time applications, and Marketplace enrollment dates. [Ohio guidance change](https://github.com/PWR-LABS/affinity/pull/68)
+
+The [freshness updater](docs/FRESHNESS_UPDATER.md) documents catalog verification and policy-source checks. Model benchmarks and earlier conversation exercises remain dated evaluation evidence. [Conversation evaluation](docs/evaluation/2026-11-09-guru-conversation-demo.md) · [Model benchmark](docs/evaluation/2026-11-09-guru-model-benchmark.md)
 
 ## Repo map
 
@@ -40,16 +60,15 @@ Provider networks and formularies can change or disagree across sources. If you 
 
 ```bash
 cd affinity
-npm install                        # installs deps + generates the Prisma client
+npm install                        # installs app deps and generates the Prisma client
+npm ci --prefix tools/tic-ingest    # installs dependencies for issuer-ingest tests
 cp .env.example .env               # optional for the engines; see ".env walkthrough" below
 npm run typecheck                  # tsc --noEmit
-npm run eval:production-readiness  # the gate: unit suite + eval gates, green out of the box
+npm run eval:production-readiness  # full gate, including the checked-in catalog’s freshness
 npm run dev                        # local app → http://localhost:3000  (health: /api/health)
 ```
 
-The engines (matching, true-cost, verification) run against **deterministic fixtures** with no API key,
-so the full gate is green on a fresh clone. A local Postgres is optional — the health route and evals
-degrade gracefully without `DATABASE_URL`:
+The matching, cost, and verification engines can run against **deterministic fixtures** without an API key. The full readiness gate also checks catalog freshness and fails if the receipt is overdue. A local Postgres is optional for the fixture checks:
 
 ```bash
 npm run db:up            # docker compose: Postgres 16 on :5432
@@ -84,20 +103,7 @@ available. Use `/api/health?db=1` to check the database, or `/api/health?deep=1`
 the Marketplace API. The dependency checks return 503 when a checked dependency fails.
 New releases still require Postgres for their startup schema checks.
 
-1. Render → **New → Blueprint** → point at `PWR-LABS/affinity`. It builds (`npm ci --include=dev && npm run build`)
-   and serves (`npm run start`), health-checked at `/api/health`.
-2. In the service&rsquo;s env, set **`MARKETPLACE_API_KEY`** (the free key; follow CMS rotation notices—the
-   October 26, 2026 rotation is postponed to a date TBD in 2027).
-3. Service **Settings → Custom Domains** → add `affinity.pwr-labs.ai`; add a **CNAME** on `pwr-labs.ai` → the
-   Render hostname.
-4. **Before public launch:** email the Marketplace API team (marketplace-api@cms-provider-directory.uservoice.com)
-   to confirm public-free-consumer use + attribution (see [`docs/COMPLIANCE_NOTES.md`](docs/COMPLIANCE_NOTES.md)).
-
-Live, the tool is: **/** the Medicaid-or-Marketplace eligibility check · **/medicaid** the 50-state + D.C.
-application, renewal, and rule-change desk · **/plans** the doctor/drug-aware plan
-board · **/verify** the readiness-gated employer doctor checker · **/verify/medicare-drug** the readiness-gated
-CMS Part D formulary shortlist and exact-plan checker · **/how-it-works**. Free, neutral, no accounts, no
-stored PII.
+Production follows the repository’s `main` branch. Use a pull request for changes and verify the responding release separately after an application deployment. For docs-only merges, put `[skip render]` in the commit message that reaches `main`. [Render deploy documentation](https://render.com/docs/deploys#skipping-an-auto-deploy)
 
 ## Doctrine
 
