@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { contentFingerprint, GUIDANCE_FINGERPRINT_VERSION, GUIDANCE_SOURCES, watchGuidance } from "../scripts/watch-guidance";
 import { MEDICAID_GUIDANCE_REVIEWED_DAY, medicaidGuidanceCurrent } from "@/lib/medicaid/federal";
+import { ohioMedicaidGuidanceCurrent } from "@/lib/medicaid/states";
 import { publicationPlan } from "../scripts/publish-catalog-refresh.cjs";
 import { snapshotMatches } from "../scripts/verify-catalog-publication.cjs";
 import { ownedGuidanceIssue } from "../scripts/report-guidance-watch.cjs";
@@ -59,7 +60,8 @@ test("a link-only change raises review even while the policy review date is curr
   const transport = (href: string) => (async () => new Response(`<main>${"Official guidance. ".repeat(20)}<a href="${href}">Apply</a></main>`, { headers: { "content-type": "text/html" } })) as typeof fetch;
   const first = await watchGuidance({ waitImpl: async () => {}, fetchImpl: transport("https://old.example.gov/apply"), now: REVIEWED_AT + DAY });
   const second = await watchGuidance({ waitImpl: async () => {}, fetchImpl: transport("https://new.example.gov/apply"), baseline: first, now: REVIEWED_AT + 2 * DAY });
-  assert.equal(second.reviewOverdue, false);
+  assert.equal(second.federalReviewOverdue, false);
+  assert.equal(second.reviewOverdue, !ohioMedicaidGuidanceCurrent(REVIEWED_AT + 2 * DAY));
   assert.equal(second.needsReview, true);
   assert.ok(second.records.every(({ status }) => status === "content_changed"));
 });
@@ -82,6 +84,8 @@ test("a fetch or matching observation hash never renews a policy review", async 
   assert.ok(repeat.records.every((record) => record.status === "unchanged_observation"));
   assert.equal(repeat.reviewOverdue, true);
   assert.equal(repeat.needsReview, true);
+  assert.equal(repeat.federalReviewOverdue, true);
+  assert.equal(repeat.ohioReviewOverdue, !ohioMedicaidGuidanceCurrent(REVIEWED_AT + 32 * DAY));
   assert.equal(medicaidGuidanceCurrent(REVIEWED_AT + 31 * DAY), false);
 });
 
@@ -122,5 +126,6 @@ test("identified source requests are spaced and HTTP failures cannot become obse
   assert.deepEqual(events, GUIDANCE_SOURCES.flatMap((_, index) => index ? ["wait", "fetch"] : ["fetch"]));
   assert.ok(report.records.every(record => record.status === "http_error" && record.httpStatus === 403 && record.sha256 === null));
   assert.equal(report.needsReview, true);
-  assert.equal(report.reviewOverdue, false);
+  assert.equal(report.federalReviewOverdue, false);
+  assert.equal(report.reviewOverdue, !ohioMedicaidGuidanceCurrent(REVIEWED_AT + DAY));
 });

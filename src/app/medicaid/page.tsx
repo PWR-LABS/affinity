@@ -7,6 +7,8 @@ import {
   FEATURED_MEDICAID_CHANGES,
   medicaidChangeUrl,
   medicaidResourceByCode,
+  OHIO_MEDICAID_GUIDANCE_REVIEWED,
+  ohioMedicaidGuidanceCurrent,
 } from "@/lib/medicaid/states";
 
 export const metadata: Metadata = {
@@ -18,6 +20,7 @@ export const dynamic = "force-dynamic";
 
 export default function MedicaidPage() {
   const guidanceCurrent = medicaidGuidanceCurrent();
+  const ohioGuidanceCurrent = ohioMedicaidGuidanceCurrent();
   return (
     <div className="medicaid-page">
       <div className="page-header medicaid-hero">
@@ -33,8 +36,8 @@ export default function MedicaidPage() {
         </div>
       </div>
 
-      <MedicaidStateGuide guidanceCurrent={guidanceCurrent} />
-      {!guidanceCurrent ? <p className="elig-error" role="status">Our detailed policy summaries are awaiting a source review. Use the official federal and state guidance linked below for current requirements.</p> : null}
+      <MedicaidStateGuide guidanceCurrent={guidanceCurrent} ohioGuidanceCurrent={ohioGuidanceCurrent} />
+      {!guidanceCurrent ? <p className="elig-error" role="status">Federal and New York policy summaries are awaiting a source review. Use the official guidance linked below for current requirements.</p> : null}
 
       <section className="medicaid-federal" aria-labelledby="federal-changes-title">
         <div className="medicaid-section-head">
@@ -66,19 +69,21 @@ export default function MedicaidPage() {
           <p>{guidanceCurrent ? "What is enacted, what is coming, and the safest action to take now." : "Use the current notices and official sources for your state."}</p>
         </div>
 
+        {!ohioGuidanceCurrent ? <p className="elig-error" role="status">Ohio’s policy summary is awaiting a source review. Use the official Ohio guidance below.</p> : null}
         <div className="medicaid-state-grid">
           {FEATURED_MEDICAID_CHANGES.map((change) => {
             const resource = medicaidResourceByCode(change.code)!;
+            const stateGuidanceCurrent = change.code === "OH" ? ohioGuidanceCurrent : guidanceCurrent;
             return (
               <article className="medicaid-state-card" key={change.code}>
                 <div className="medicaid-state-card-head">
                   <span className="medicaid-state-code">{change.code}</span>
                   <div>
                     <h3>{resource.state}</h3>
-                    {guidanceCurrent ? <p>{change.dek}</p> : null}
+                    {stateGuidanceCurrent ? <p>{change.dek}</p> : null}
                   </div>
                 </div>
-                {guidanceCurrent ? <><p className="medicaid-card-timing">{change.timing}</p>
+                {stateGuidanceCurrent ? <><p className="medicaid-card-timing">{change.timing}</p>
                 <ul>
                   {change.facts.map((fact) => <li key={fact}>{fact}</li>)}
                 </ul>
@@ -97,7 +102,7 @@ export default function MedicaidPage() {
       </section>
 
       <p className="medicaid-source-note">
-        Federal guidance reviewed {MEDICAID_GUIDANCE_REVIEWED}. This is navigation and screening, not an
+        Federal and New York guidance reviewed {MEDICAID_GUIDANCE_REVIEWED}. Ohio Group VIII guidance reviewed {OHIO_MEDICAID_GUIDANCE_REVIEWED}. This is navigation and screening, not an
         eligibility determination or a way to submit a renewal. Your state Medicaid agency makes the
         final decision. Follow the date and instructions on your official notice.
       </p>
