@@ -12,7 +12,15 @@ try {
   for (const path of ["src", "scripts", "tests", "data/fixtures", "prisma", "package.json", "package-lock.json", "tsconfig.json", "next-env.d.ts"]) {
     if (existsSync(join(root, path))) cpSync(join(root, path), join(snapshot, path), { recursive: true });
   }
-  symlinkSync(join(root, "node_modules"), join(snapshot, "node_modules"), process.platform === "win32" ? "junction" : "dir");
+  const linkType = process.platform === "win32" ? "junction" : "dir";
+  symlinkSync(join(root, "node_modules"), join(snapshot, "node_modules"), linkType);
+  const ingestPath = "tools/tic-ingest";
+  const ingestModules = join(ingestPath, "node_modules");
+  cpSync(join(root, ingestPath), join(snapshot, ingestPath), {
+    recursive: true,
+    filter: (source) => source !== join(root, ingestModules),
+  });
+  symlinkSync(join(root, ingestModules), join(snapshot, ingestModules), linkType);
   const path = join(snapshot, "src/lib/marketplace/catalog-data.json");
   const previous: MarketplaceCatalog = JSON.parse(readFileSync(path, "utf8"));
   const priorYear = Math.max(...Object.keys(previous.years).map(Number));

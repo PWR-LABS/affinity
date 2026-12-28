@@ -26,6 +26,8 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci --include=dev
+      - name: Install dependencies for the issuer tests in the readiness suite
+        run: npm ci --prefix tools/tic-ingest --include=dev --ignore-scripts
       - name: Build a complete official-source candidate
         run: npm run update:marketplace-catalog
         env:
