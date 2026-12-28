@@ -91,23 +91,23 @@ export interface FeaturedMedicaidChange {
 }
 
 // Ohio's Group VIII source was reviewed separately from the nationwide policy summaries.
-export const OHIO_MEDICAID_GUIDANCE_REVIEWED = "December 22, 2026";
-export const OHIO_MEDICAID_GUIDANCE_REVIEWED_DAY = "2026-12-22";
+export const OHIO_MEDICAID_GUIDANCE_REVIEWED = "December 28, 2026";
+export const OHIO_MEDICAID_GUIDANCE_REVIEWED_DAY = "2026-12-28";
 export function ohioMedicaidGuidanceCurrent(now = Date.now()) {
   return medicaidGuidanceCurrent(now, OHIO_MEDICAID_GUIDANCE_REVIEWED_DAY);
 }
 
 export const OHIO_MEDICAID_TRANSITION = {
-  checks: "Ohio’s Group VIII guidance says work and community-engagement checks start January 1, 2027 for affected adults. Exemptions apply. Ohio first tries to verify the requirement or an exemption using available data and may request more information.",
-  announcement: "The Ohio Department of Medicaid says it will use a transition from January 1 through June 30, 2027. During that period, otherwise eligible applicants and current members are protected from denial or loss of coverage solely for the new work requirement.",
+  checks: "Ohio’s Group VIII guidance says work and community-engagement checks start January 1, 2027 for affected adults. Exemptions apply. For renewals, Ohio first tries to verify the requirement or an exemption using available data and may request more information.",
+  announcement: "The Ohio Department of Medicaid says it will use a transition from January 1 through June 30, 2027. Under the announced transition, otherwise eligible applicants and current members are protected from denial or loss of coverage solely for the new work requirement.",
   approval: "The federal option covers relevant applications received and renewals started through June 30, 2027, subject to CMS approval of the state’s mitigation plan. An Ohio-specific CMS approval document has yet to be verified in this review.",
   caseReview: "Ohio still assesses the work requirement and exemptions. Other eligibility rules, including income and residency, can still lead to denial or loss of coverage. Notice deadlines still apply.",
   afterTransition: "For applications received or renewals started on or after July 1, 2027, the new work requirement can affect eligibility if it applies to you and you do not meet it or qualify for an exemption. Follow the actual deadline on your notice.",
   notice: "Respond to work verification and renewal notices by the deadline on the notice. Keep your Ohio Benefits contact details current.",
   application: "Apply through Ohio Benefits or contact your county Department of Job and Family Services. Ohio reviews each application and decides whether you qualify.",
   sources: {
-    state: { label: "Ohio Group VIII guidance (PDF)", url: "https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/Providers/group-viii/Group_VIII_Partner_Packet_08132026.pdf" },
-    announcement: { label: "Ohio Medicaid Group VIII provider guidance", url: "https://medicaid.ohio.gov/resources-for-providers/special-programs-and-initiatives/group-viii/medicaid-group-viii" },
+    state: { label: "Ohio Group VIII background (August 2026 PDF)", url: "https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/Providers/group-viii/Group_VIII_Partner_Packet_08132026.pdf" },
+    announcement: { label: "Summit County’s Ohio Medicaid transition guidance", url: "https://co.summitoh.net/pages/Federal-SNAP-and-Medicaid-Program-Changes" },
     cms: { label: "CMS transition guidance (PDF)", url: "https://www.medicaid.gov/federal-policy-guidance/downloads/smd26006.pdf#page=2" },
     cmsAnnouncement: { label: "CMS transition announcement", url: "https://www.cms.gov/newsroom/press-releases/cms-announces-hold-harmless-period-strengthen-medicaid-work-requirement-systems-improve-beneficiary" },
     marketplace: { label: "Marketplace enrollment deadlines", url: "https://www.healthcare.gov/quick-guide/dates-and-deadlines/" },

@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ohioPolicyAnswer } from '@/lib/guru/ohio-medicaid';
 
-const reviewed = Date.parse('2026-12-22T17:00:00Z');
+import { OHIO_MEDICAID_GUIDANCE_REVIEWED_DAY } from '@/lib/medicaid/states';
+
+const reviewed = Date.parse(OHIO_MEDICAID_GUIDANCE_REVIEWED_DAY);
+const expired = reviewed + 30 * 86_400_000;
 
 test('Ohio notice and first-time application have different actions and a shared CMS caveat', () => {
  const notice = ohioPolicyAnswer('I live in Ohio and already have Group VIII Medicaid. Can I ignore a February 2027 work-verification notice?', '', null, reviewed)!;
@@ -23,9 +26,9 @@ test('follow-ups keep Marketplace dates separate and direct people to the right 
  const marketplace = ohioPolicyAnswer('What was the Marketplace deadline for coverage beginning January 1, 2027?', '', cms.topic, reviewed)!;
  assert.match(cms.paragraphs.join(' '), /subject to CMS approval/);
  assert.equal(marketplace.topic, 'marketplace');
- assert.match(marketplace.paragraphs.join(' '), /extended December 22 deadline/);
+ assert.match(marketplace.paragraphs.join(' '), /December 22, 2026 for January 1 coverage.*January 31, 2027 for February 1 coverage/);
  assert.doesNotMatch(marketplace.paragraphs.join(' '), /June 30|CMS approval/);
- assert.deepEqual(marketplace.links.map(link => new URL(link.url).hostname), ['www.healthcare.gov']);
+ assert.deepEqual(marketplace.links.map(link => new URL(link.url).hostname), ['content.govdelivery.com', 'www.healthcare.gov']);
 });
 
 test('other states and ordinary benefit questions keep their existing routes', () => {
@@ -35,7 +38,7 @@ test('other states and ordinary benefit questions keep their existing routes', (
 });
 
 test('an expired Medicaid review keeps the official action and links available', () => {
- const answer = ohioPolicyAnswer('Can I ignore my Group VIII notice in Ohio?', '', null, Date.parse('2027-01-21'))!;
+ const answer = ohioPolicyAnswer('Can I ignore my Group VIII notice in Ohio?', '', null, expired)!;
  assert.match(answer.paragraphs.join(' '), /deadline on the notice/);
  assert.doesNotMatch(answer.paragraphs.join(' '), /June 30/);
  assert.ok(answer.links.some(link => link.url.includes('smd26006.pdf')));
@@ -47,7 +50,7 @@ test('June applications and July renewals preserve the distinction between work 
  assert.equal(june.topic, 'application');
  assert.match(june.paragraphs.join(' '), /otherwise eligible applicants.*solely for the new work requirement/);
  assert.match(june.paragraphs.join(' '), /income and residency.*denial or loss/);
- assert.ok(june.links.some(link => link.url.includes('medicaid.ohio.gov/resources-for-providers')));
+ assert.ok(june.links.some(link => link.url.includes('co.summitoh.net/pages/Federal-SNAP-and-Medicaid-Program-Changes')));
  const july = ohioPolicyAnswer('My Ohio Group VIII renewal starts July 2027 and my notice is due in October. Can I ignore a June notice?', '', 'application', reviewed)!;
  assert.equal(july.topic, 'notice');
  assert.match(july.paragraphs[0], /deadline on the notice/);

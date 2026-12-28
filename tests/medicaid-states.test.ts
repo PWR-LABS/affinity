@@ -59,14 +59,14 @@ test("federal renewals, work checks and the state transition keep separate scope
 });
 
 
-test("the Ohio transition has an independent dated review and official state and CMS sources", () => {
+test("the Ohio transition has an independent dated review and official Ohio and CMS sources", () => {
   const ohio = featuredMedicaidChange("OH")!;
   const facts = ohio.facts.join(" ");
   assert.match(facts, /otherwise eligible applicants and current members.*solely/);
   assert.match(facts, /subject to CMS approval.*has yet to be verified/);
   assert.match(facts, /income and residency.*denial or loss/);
   assert.match(ohio.action, /deadline on the notice/);
-  assert.ok(ohio.sources.some(source => source.url.startsWith("https://medicaid.ohio.gov/resources-for-providers/")));
+  assert.ok(ohio.sources.some(source => source.url.startsWith("https://co.summitoh.net/pages/")));
   assert.ok(ohio.sources.some(source => source.url.startsWith("https://www.cms.gov/newsroom/press-releases/")));
   const start = Date.parse(`${OHIO_MEDICAID_GUIDANCE_REVIEWED_DAY}T00:00:00Z`);
   assert.equal(ohioMedicaidGuidanceCurrent(start - 1), false);

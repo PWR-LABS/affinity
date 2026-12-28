@@ -20,7 +20,7 @@ export default function Sources() {
     <section className="page-panel">
       <h2>Medicaid guidance</h2>
       <p>Federal and New York policy summaries were last reviewed on {MEDICAID_GUIDANCE_REVIEWED}. {medicaidGuidanceCurrent() ? "They are within their review window." : "Their review is overdue, so detailed summaries are withheld while we direct you to official guidance."} Automatically fetching a document does not renew that review.</p>
-      <p>Ohio Group VIII policy was reviewed separately on {OHIO_MEDICAID_GUIDANCE_REVIEWED}. {ohioMedicaidGuidanceCurrent() ? "It is within its review window." : "Its review is overdue; use the official Ohio guidance."} <a href={OHIO_MEDICAID_TRANSITION.sources.announcement.url} target="_blank" rel="noreferrer">Ohio Medicaid Group VIII ↗</a></p>
+      <p>Ohio Group VIII policy was reviewed separately on {OHIO_MEDICAID_GUIDANCE_REVIEWED}. {ohioMedicaidGuidanceCurrent() ? "It is within its review window." : "Its review is overdue; use the official Ohio guidance."} <a href={OHIO_MEDICAID_TRANSITION.sources.announcement.url} target="_blank" rel="noreferrer">{OHIO_MEDICAID_TRANSITION.sources.announcement.label} ↗</a></p>
       <p>State application links and phone contexts have a separate review history; a reachable page does not prove that you can complete an application or renewal there. Your state notice controls your next step.</p>
       <ul>{FEDERAL_MEDICAID_CHANGES.map((source) => <li key={source.id}><a href={source.sourceUrl} target="_blank" rel="noreferrer">{source.sourceLabel} ↗</a></li>)}</ul>
       <a href="https://www.medicaid.gov/about-us/where-can-people-get-help-medicaid-chip" target="_blank" rel="noreferrer">Official state Medicaid directory ↗</a>
